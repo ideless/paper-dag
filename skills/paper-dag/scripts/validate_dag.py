@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import re
 import sys
@@ -19,6 +21,22 @@ from mdit_py_plugins.texmath import texmath_plugin
 MARKDOWN = MarkdownIt("default", {"html": True}).use(texmath_plugin).disable("text_join")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 DISPLAY_MATH_RE = re.compile(r"\$\$[\s\S]*?\$\$")
+IMAGE_PREFIX_RE = re.compile(r"data:image/(png|jpeg|webp);base64,")
+
+
+def valid_image(source: object) -> bool:
+    prefix = IMAGE_PREFIX_RE.match(source) if isinstance(source, str) else None
+    if not prefix:
+        return False
+    try:
+        data = base64.b64decode(source[prefix.end():], validate=True)
+    except (ValueError, binascii.Error):
+        return False
+    if prefix[1] == "png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if prefix[1] == "jpeg":
+        return data.startswith(b"\xff\xd8\xff")
+    return data.startswith(b"RIFF") and data[8:12] == b"WEBP"
 
 
 def check_balanced_math(text: str) -> list[str]:
@@ -36,8 +54,9 @@ def check_balanced_math(text: str) -> list[str]:
     return issues
 
 
-def inspect_markdown(source: str) -> tuple[set[str], list[str]]:
+def inspect_markdown(source: str, image_titles: dict[str, str]) -> tuple[set[str], list[str]]:
     citations: set[str] = set()
+    issues: list[str] = []
     prose = []
     has_html = False
     for block in MARKDOWN.parse(source):
@@ -49,12 +68,18 @@ def inspect_markdown(source: str) -> tuple[set[str], list[str]]:
                 in_link = token.type == "link_open"
             elif token.type == "html_inline":
                 has_html = True
+            elif token.type == "image" and token.attrGet("src").startswith("image:"):
+                image_id = token.attrGet("src")[6:]
+                if image_id not in image_titles:
+                    issues.append(f"unknown embedded image '{image_id}'")
+                elif not (token.content.strip() or (token.attrGet("title") or "").strip() or image_titles[image_id]):
+                    issues.append(f"embedded image '{image_id}' needs a title or descriptive alt text")
             elif token.type == "code_inline" and not in_link:
                 citations.add(token.content)
             elif token.type == "text":
                 prose.append(token.content)
 
-    issues = check_balanced_math(" ".join(prose))
+    issues.extend(check_balanced_math(" ".join(prose)))
     if has_html:
         issues.append("use Markdown formatting in place of raw HTML")
     return citations, issues
@@ -81,6 +106,25 @@ def validate(path: Path) -> int:
 
     if not meta.get("title"):
         errors.append("Missing 'meta.title'.")
+    images = data.get("images", [])
+    image_titles: dict[str, str] = {}
+    if not isinstance(images, list):
+        errors.append("'images' must be an array of objects.")
+        images = []
+    for idx, image in enumerate(images):
+        image_id = image.get("id") if isinstance(image, dict) else None
+        if not isinstance(image_id, str) or not SLUG_RE.fullmatch(image_id):
+            errors.append(f"images[{idx}] must be an object with a lowercase slug ID.")
+            continue
+        if image_id in image_titles:
+            errors.append(f"Duplicate image ID '{image_id}'.")
+        if not valid_image(image.get("src")):
+            errors.append(f"Image '{image_id}' needs a base64 PNG, JPEG or WebP data URL in 'src'.")
+        title = image.get("title", "")
+        if not isinstance(title, str):
+            errors.append(f"Image '{image_id}' must have a string title when supplied.")
+            title = ""
+        image_titles[image_id] = title.strip()
     sections = data.get("sections")
     section_ids: set[str] = set()
     if not isinstance(sections, list) or not sections:
@@ -174,7 +218,7 @@ def validate(path: Path) -> int:
                 if field == "proof" and source is not None:
                     errors.append(f"Node '{nid}' (proof): expected a Markdown string or null.")
                 continue
-            citations, issues = inspect_markdown(source)
+            citations, issues = inspect_markdown(source, image_titles)
             for issue in issues:
                 errors.append(f"Node '{nid}' ({field}): {issue}.")
             known_citations = citations.intersection(node_map)

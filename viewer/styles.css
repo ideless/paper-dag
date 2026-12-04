@@ -1001,6 +1001,27 @@ body.resizing * { cursor: col-resize !important; }
 }
 .math-box p { margin: 0 0 8px; }
 .math-box p:last-child { margin-bottom: 0; }
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+.markdown-body figure {
+  margin: 0 0 8px;
+}
+.markdown-body figure:last-child {
+  margin-bottom: 0;
+}
+.markdown-body figure img {
+  display: block;
+  margin-inline: auto;
+}
+.markdown-body figcaption {
+  margin-top: 5px;
+  color: var(--ink-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .node-cite {
   font-family: var(--font-mono);
   font-size: 12px;

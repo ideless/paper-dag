@@ -50,6 +50,7 @@ Apply these splitting rules systematically:
 - See [schema.md](schema.md) for the exact JSON structure, field types, naming conventions, and KaTeX rules.
 - Use lowercase hyphenated IDs prefixed by kind, e.g. `def-*`, `ext-*`, `ax-*`, `lem-*`, `clm-*`, `prop-*`, `cor-*`, `thm-*`.
 - Write `statement` and `proof` as pure Markdown strings. At the point of use, cite the prerequisite’s exact ID as a Markdown code span, e.g. `` `def-widget` ``, so the viewer can link to it. Every node ID cited in `statement` or `proof` must appear in `deps`, and every ID in `deps` must be cited in either field.
+- When a claim relies on a diagram or other image, extract the original figure or crop it from the rendered paper. Keep the labels, legend, and panel order legible. Add the figure to the [`images` array](schema.md#images-array-of-objects-optional) and insert a Markdown image at the point of use. If the paper gives the figure a title, preserve it in `title`. Use `![](image:figure-id)` to reuse that title. Add alt text only when the title is missing or omits a detail needed for the claim. Keep the paper’s figure or panel reference in the surrounding prose.
 - Ensure all backslashes in JSON strings are properly escaped (`\\frac`, `\\mathbb{F}`, `\\otimes`, etc.).
 
 ### Step 4: Write and Validate

@@ -14,6 +14,13 @@
     { "id": "hard", "label": "4. Sweep Cuts", "color": "#7c3aed" },
     { "id": "main", "label": "5. Main Results", "color": "#be123c" }
   ],
+  "images": [
+    {
+      "id": "cycle-boundary",
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAACcCAMAAAAeawOQAAAAYFBMVEX////u9vXr9PPn8fDj7uze6ujS4d/D1tS5zsysxcKmwL2at7SQsKyJq6d5n5lxmJRslJBokYxdiYRPf3pIeXRGeHIPdm43bWcqYlwgW1UeWVMcWFEaV1AVU0yhQR83QVGj4xzgAAADp0lEQVR42u3d2VIiQRCFYRZZFWQQhkXbev+3lBbGMAx1aCpPVXbXfy6U8I4vjF6qMrN6PUIIIYQQQkiHs8wdNDH91bOfO90R9aD5YYonoo49OyHqyrMWxRNRz55tFwUUUDxLEgVUDzp5Ohw289EjoDag05en8d1kU60AtQHdHoenn3f7e0BtQI/791+rMaA2oLtqXv9acFMyAn2ojlPu8pZ3+VX1PDM3+ltHBhrquAUd/Kle5grPq0WbgobgR/S7B/vBunqeKDyvFW0IGoIj0W/flIbbai3xvFK0GWgInkS/gp5v7tNqp/G8TrQRaAiuRL+ADs//meNqqwJ9rf/yeslPn2vQf597//nsG3R6GJ8fnR4ANQFdVLvZaHR/2AwANQF9HM3W++NuMegD6nc9NCS7y5cBevqeiZ5DPYjqQd+/Z5I3JReiatDzt0z0Lu+BVAx64Uy22pRfVAt6m2fM8l12USnojZ5R66G5RYWg4VbPuAXmzBdSHejNnNEr9llFZaARntFbIDlFVaAxnvF7ShlFNaAhytNgky7fhVQCGsdps+uZS1QBGutps42cSVQAGu1ptC+fR9QcNMR7WhU6ZLmQWoMacBpWjmQQNQY18TQsxUkvagtq42lZ25Rc1BI0GHmaFoulvpAaglpxWlffpRW1A7XztC5nTCpqBmroaV4fmlLUCDRYetoX3Ca8kNqAmnJKKpiTiZqAGntKSsJTiVqAWntqauwTicaDBnNPUdNCmgtpNKg9p64LJIVoLKjCU9dWk0A0ElTiKexT0otGgQaNp7LxS34hjQEVcYo76cSiEaAyT3Frolb0dlCdp7rXUyraGPRS6BmEnvLm2fC5njQz6KUUWcmZohtZV/PcEPSjWF7pmaK9WybaDPRTO0doeb+8SrQRaOOmzZaABkABBRRQQNsHyl2e51Dnz6G8KfEu7/1dntUm1kPbsh7Kij17St73lNj1ZF/e/b48lSPUNlF9V1r1HfWhVDBTY19cjT1dIPQp0UlXXCcdvZ50I9MvX1y/PBMdmDnCVJzSpuIwt6nPZDFm35U2+47pjMwPZcJtcRNumcHMlHDm2Bc3x56TFjgLhNNqSjuthvOUOPHLP2jJ53rqQTnkD1BAAQWU07uzghZ/vrxMVPum1CsINM27fEmg7vrlAQUUUEABBRRQQNsv2mpPQAFFtCxPd6Kt9zyBLl15th7UlWgXPD2JdsPzTLr0oNkRzouog/S6FDQJIYQQQgghpeYNgB9nlUVGvNcAAAAASUVORK5CYII=",
+      "title": "Edge boundary of a set in a six-vertex cycle"
+    }
+  ],
   "nodes": [
     {
       "id": "def-graph",
@@ -22,7 +29,7 @@
       "ref": "Sec. 1.1",
       "title": "$d$-Regular Graph and Boundary",
       "deps": [],
-      "statement": "Let $G=(V,E)$ be a finite connected $d$-regular graph on $n=|V|\\ge 2$ vertices. For $S\\subseteq V$, denote its edge boundary by $\\partial S = \\{\\{u,v\\}\\in E : u\\in S,\\, v\\notin S\\}$."
+      "statement": "Let $G=(V,E)$ be a finite connected $d$-regular graph on $n=|V|\\ge 2$ vertices. For $S\\subseteq V$, denote its edge boundary by $\\partial S = \\{\\{u,v\\}\\in E : u\\in S,\\, v\\notin S\\}$.\n\n![](image:cycle-boundary)"
     },
     {
       "id": "def-conductance",

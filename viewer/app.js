@@ -133,6 +133,7 @@ const nodeEls = new Map();
 /* ================= DATABASE INGESTION & GRAPH ANALYSIS ================= */
 
 let markdown;
+let embeddedImages = new Map();
 
 function renderMarkdown(source) {
   if (!markdown) {
@@ -141,6 +142,47 @@ function renderMarkdown(source) {
       delimiters: "dollars",
       katexOptions: { throwOnError: false, strict: false },
     });
+    const renderImage = markdown.renderer.rules.image;
+    markdown.renderer.rules.image = (tokens, index, options, env, renderer) => {
+      const token = tokens[index];
+      const source = token.attrGet("src");
+      if (source.startsWith("image:")) {
+        const id = source.slice(6);
+        const image = embeddedImages.get(id);
+        if (!image) return escapeHtml(`[Missing image: ${token.content || id}]`);
+        token.attrSet("src", image.src);
+        const title = token.attrGet("title")?.trim() || image.title?.trim();
+        if (title) {
+          token.attrSet("title", title);
+          if (!token.content.trim()) {
+            token.attrSet("alt", title);
+            return renderer.renderToken(tokens, index, options);
+          }
+        }
+      }
+      return renderImage(tokens, index, options, env, renderer);
+    };
+    markdown.core.ruler.push("standalone_figures", ({ tokens }) => {
+      for (let i = 0; i < tokens.length; i++) {
+        if (tokens[i].type !== "paragraph_open") continue;
+        const inline = tokens[i + 1];
+        const children = inline.children;
+        const linked = children.length === 3 && children[0].type === "link_open" && children[2].type === "link_close";
+        const image = linked ? children[1] : children[0];
+        if ((!linked && children.length !== 1) || image.type !== "image") continue;
+
+        tokens[i].tag = tokens[i + 2].tag = "figure";
+        tokens[i].hidden = tokens[i + 2].hidden = false;
+        inline.type = "figure_content";
+        inline.meta = { image };
+      }
+    });
+    markdown.renderer.rules.figure_content = (tokens, index, options, env, renderer) => {
+      const { children, meta } = tokens[index];
+      const content = renderer.renderInline(children, options, env);
+      const title = meta.image.attrGet("title");
+      return title ? `${content}<figcaption>${escapeHtml(title)}</figcaption>` : content;
+    };
   }
   return markdown.render(source);
 }
@@ -192,6 +234,27 @@ function loadDatabase(rawDb, sourceLabel = "") {
   if (rawDb.meta != null && typeof rawDb.meta !== "object") {
     throw new Error("Expected a metadata object.");
   }
+
+  const { images = [] } = rawDb;
+  if (!Array.isArray(images)) {
+    throw new Error("Expected 'images' to be an array of objects.");
+  }
+  const imagesById = new Map();
+  for (const [index, image] of images.entries()) {
+    if (typeof image?.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(image.id)) {
+      throw new Error(`images[${index}] must be an object with a lowercase slug ID.`);
+    }
+    if (imagesById.has(image.id)) throw new Error(`Duplicate image ID '${image.id}'.`);
+    if (typeof image.src !== "string" ||
+        !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image.src)) {
+      throw new Error(`Image '${image.id}' needs a base64 PNG, JPEG or WebP data URL in 'src'.`);
+    }
+    if ("title" in image && typeof image.title !== "string") {
+      throw new Error(`Image '${image.id}' must have a string title when supplied.`);
+    }
+    imagesById.set(image.id, image);
+  }
+  embeddedImages = imagesById;
 
   NODES = rawDb.nodes.map(n => ({
     id: String(n.id),
