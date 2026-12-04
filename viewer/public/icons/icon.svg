@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Paper DAG</title>
+  <rect width="128" height="128" rx="28" fill="#242239"/>
+
+  <!-- Two premises meet at a single conclusion. -->
+  <path d="M36 43v16l28 16 28-16V43M64 75v10"
+        fill="none" stroke="#f5e8d6" stroke-width="7" stroke-linejoin="round"/>
+
+  <g fill="#b8adc4">
+    <path d="m14 37 22-13 22 13v6L36 56 14 43z"/>
+    <path d="m70 37 22-13 22 13v6L92 56 70 43z"/>
+  </g>
+  <path d="m14 37 22-13 22 13-22 13zM70 37l22-13 22 13-22 13z" fill="#fff5e3"/>
+
+  <path d="m36 85 28-16 28 16v7l-28 16-28-16z" fill="#bd4058"/>
+  <path d="m36 85 28-16 28 16-28 16z" fill="#ff897c"/>
+</svg>

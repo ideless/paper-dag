@@ -43,3 +43,5 @@ Read and follow https://github.com/ideless/paper-dag/blob/main/skills/paper-dag/
 ## View the graph
 
 To verify that the graph renders, load `dag.json` with **Open JSON…** in the [Paper DAG viewer](https://ideless.github.io/paper-dag/).
+
+To run the viewer locally, use `npm ci` and `npm run dev`, then open the URL Vite prints. To test the production build and offline support, run `npm run build` followed by `npm run preview`.
