@@ -963,6 +963,9 @@
     align-items: center;
     justify-content: center;
   }
+  .ins-nav-btn svg {
+    flex: 0 0 auto;
+  }
   .ins-nav-btn:disabled {
     opacity: 0.35;
     cursor: default;
@@ -1564,9 +1567,14 @@
       margin-top: 8px;
       gap: 6px;
     }
-    .ins-actions .btn {
+    .ins-actions .btn:not(.ins-nav-btn) {
       padding: 6px 10px;
       font-size: 12px;
+    }
+    .ins-actions .ins-nav-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
     }
     .inspector-body {
       padding: 12px 14px 24px;
