@@ -374,6 +374,8 @@
     min-width: 0;
     position: relative;
     overflow: hidden;
+    isolation: isolate;
+    touch-action: none;
     background:
       radial-gradient(circle at 1px 1px, #e3e0d6 1px, transparent 0) 0 0 / 24px 24px,
       var(--bg);
@@ -382,6 +384,8 @@
   .canvas-pane.dragging { cursor: grabbing; }
 
   svg#dag-svg {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     display: block;
@@ -549,59 +553,83 @@
     stroke-dasharray: none;
   }
 
+  /* HTML Nodes Layer (avoids WebKit/iOS Safari SVG foreignObject bugs) */
+  .nodes-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 1;
+  }
+
   .node-g {
+    position: absolute;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1.25px solid #d4d0c5;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
     cursor: pointer;
-    transition: opacity 0.15s ease;
+    pointer-events: auto;
+    touch-action: none;
+    transition: opacity 0.15s ease, border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
   }
   .node-g.dimmed { opacity: 0.18; }
-
-  .node-card {
-    fill: #ffffff;
-    stroke: #d4d0c5;
-    stroke-width: 1.25;
-    rx: 8;
-    ry: 8;
-    filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.06));
-    transition: stroke 0.12s ease, stroke-width 0.12s ease, fill 0.12s ease;
+  .node-g.is-dashed {
+    border-style: dashed;
+    background: #fffdf9;
   }
-  .node-g.is-dashed .node-card {
-    stroke-dasharray: 5 3;
-    fill: #fffdf9;
+  .node-g.is-main {
+    background: #fff5f7;
+    border-color: var(--accent-main);
+    box-shadow: 0 0 0 1.15px var(--accent-main), 0 4px 12px rgba(190, 18, 60, 0.18);
   }
-  .node-g.is-main .node-card {
-    fill: #fff5f7;
-    stroke: var(--accent-main);
-    stroke-width: 2.4;
-    filter: drop-shadow(0 4px 12px rgba(190, 18, 60, 0.18));
+  @media (hover: hover) {
+    .node-g:hover {
+      border-color: #1e293b;
+      box-shadow: 0 0 0 0.65px #1e293b, 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .node-g.is-main:hover {
+      border-color: var(--accent-main);
+      box-shadow: 0 0 0 1.15px var(--accent-main), 0 4px 12px rgba(190, 18, 60, 0.22);
+    }
   }
-  .node-g:hover .node-card {
-    stroke: #1e293b;
-    stroke-width: 1.9;
+  .node-g.selected {
+    border-color: #1d4ed8;
+    background: #f8fbff;
+    box-shadow: 0 0 0 1.25px #1d4ed8, 0 4px 12px rgba(29, 78, 216, 0.18);
   }
-  .node-g.selected .node-card {
-    stroke: #1d4ed8;
-    stroke-width: 2.5;
-    fill: #f8fbff;
-    filter: drop-shadow(0 4px 12px rgba(29, 78, 216, 0.18));
+  .node-g.is-main.selected {
+    border-color: var(--accent-main);
+    background: #fff0f3;
+    box-shadow: 0 0 0 1.35px var(--accent-main), 0 4px 12px rgba(190, 18, 60, 0.22);
   }
-  .node-g.is-main.selected .node-card {
-    stroke: var(--accent-main);
-    fill: #fff0f3;
-  }
-  .node-g.search-match .node-card {
-    stroke: #d97706;
-    stroke-width: 2.4;
-    fill: #fffbeb;
+  .node-g.search-match {
+    border-color: #d97706;
+    background: #fffbeb;
+    box-shadow: 0 0 0 1.15px #d97706, 0 1px 2px rgba(15, 23, 42, 0.06);
   }
 
-  .node-fo {
+  .node-stripe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--node-accent, #475569);
     pointer-events: none;
-    overflow: visible;
   }
+
   .node-inner {
     width: 100%;
     height: 100%;
-    padding: 7px 9px 7px 12px;
+    padding: 6px 8px 6px 11px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -643,6 +671,9 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  .node-title .katex {
+    font-size: 1.08em;
+  }
   .node-g.is-main .node-title {
     font-size: 12.5px;
     font-weight: 700;
@@ -650,21 +681,32 @@
   }
 
   /* Large graph performance & semantic zoom */
-  .canvas-pane.large-graph .node-card {
-    filter: none;
+  .canvas-pane.large-graph .node-g {
+    box-shadow: none;
+  }
+  .canvas-pane.large-graph .node-g.is-main {
+    box-shadow: 0 0 0 1.15px var(--accent-main);
+  }
+  .canvas-pane.large-graph .node-g.selected {
+    box-shadow: 0 0 0 1.25px #1d4ed8;
+  }
+  .canvas-pane.large-graph .node-g.is-main.selected {
+    box-shadow: 0 0 0 1.35px var(--accent-main);
+  }
+  .canvas-pane.large-graph .node-g.search-match {
+    box-shadow: 0 0 0 1.15px #d97706;
   }
   .canvas-pane.large-graph .edge-path,
   .canvas-pane.large-graph .node-g,
-  .canvas-pane.large-graph .node-card,
   .canvas-pane.dragging .edge-path,
   .canvas-pane.dragging .node-g {
     transition: none;
   }
-  .canvas-pane.zoom-far .node-g:not(.selected):not(.is-main):not(.search-match) .node-fo {
+  .canvas-pane.zoom-far .node-g:not(.selected):not(.is-main):not(.search-match) .node-inner {
     display: none;
   }
-  .canvas-pane.zoom-far .node-card {
-    stroke-width: 2.2;
+  .canvas-pane.zoom-far .node-g {
+    border-width: 2.2px;
   }
   .canvas-pane.zoom-far .edge-path.hl-in,
   .canvas-pane.zoom-far .edge-path.hl-out,
@@ -1672,9 +1714,9 @@
         </defs>
         <g id="viewport">
           <g id="edges-layer"></g>
-          <g id="nodes-layer"></g>
         </g>
       </svg>
+      <div id="nodes-layer" class="nodes-layer"></div>
 
       <div class="canvas-hud">
         <button id="zoom-out" class="btn btn-icon" type="button" title="Zoom out (-)" aria-label="Zoom out">
@@ -2288,68 +2330,48 @@ function buildGraphDOM() {
     const sec = getSectionMeta(n.section);
     const ks = getKindStyle(n.kind);
 
-    const g = document.createElementNS(NS, "g");
-    const cls = [
+    const card = document.createElement("div");
+    card.className = [
       "node-g",
       ks.dashed ? "is-dashed" : "",
       MAIN_IDS.includes(n.id) ? "is-main" : "",
     ].filter(Boolean).join(" ");
-    g.setAttribute("class", cls);
-    g.setAttribute("transform", `translate(${p.x}, ${p.y})`);
-    g.dataset.id = n.id;
+    card.style.left = `${p.x}px`;
+    card.style.top = `${p.y}px`;
+    card.style.width = `${NODE_W}px`;
+    card.style.height = `${NODE_H}px`;
+    card.style.setProperty("--node-accent", sec.color);
+    card.dataset.id = n.id;
 
-    const rect = document.createElementNS(NS, "rect");
-    rect.setAttribute("class", "node-card");
-    rect.setAttribute("width", NODE_W);
-    rect.setAttribute("height", NODE_H);
-    g.appendChild(rect);
-
-    const stripe = document.createElementNS(NS, "rect");
-    stripe.setAttribute("x", 0);
-    stripe.setAttribute("y", 0);
-    stripe.setAttribute("width", 5);
-    stripe.setAttribute("height", NODE_H);
-    stripe.setAttribute("rx", 3);
-    stripe.setAttribute("fill", sec.color);
-    g.appendChild(stripe);
-
-    const fo = document.createElementNS(NS, "foreignObject");
-    fo.setAttribute("class", "node-fo");
-    fo.setAttribute("x", 0);
-    fo.setAttribute("y", 0);
-    fo.setAttribute("width", NODE_W);
-    fo.setAttribute("height", NODE_H);
-
-    const inner = document.createElement("div");
-    inner.className = "node-inner";
-    inner.innerHTML = `
-      <div class="node-top">
-        <span class="node-id">${escapeHtml(n.id)}</span>
-        <span class="node-kind-tag" style="background:${ks.bg};color:${ks.fg}">${escapeHtml(ks.label)}</span>
+    card.innerHTML = `
+      <span class="node-stripe"></span>
+      <div class="node-inner">
+        <div class="node-top">
+          <span class="node-id">${escapeHtml(n.id)}</span>
+          <span class="node-kind-tag" style="background:${ks.bg};color:${ks.fg}">${escapeHtml(ks.label)}</span>
+        </div>
+        <div class="node-title">${n.title}</div>
       </div>
-      <div class="node-title">${n.title}</div>
     `;
-    fo.appendChild(inner);
-    g.appendChild(fo);
 
-    g.addEventListener("click", (ev) => {
+    card.addEventListener("click", (ev) => {
       if (Date.now() < suppressCanvasClickUntil) return;
       ev.stopPropagation();
       selectNode(n.id);
     });
-    g.addEventListener("pointerenter", (ev) => {
+    card.addEventListener("pointerenter", (ev) => {
       if (ev.pointerType === "touch") return;
       state.hoveredId = n.id;
       updateGraphVisuals();
     });
-    g.addEventListener("pointerleave", (ev) => {
+    card.addEventListener("pointerleave", (ev) => {
       if (ev.pointerType === "touch") return;
       state.hoveredId = null;
       updateGraphVisuals();
     });
 
-    nodeFrag.appendChild(g);
-    nodeEls.set(n.id, g);
+    nodeFrag.appendChild(card);
+    nodeEls.set(n.id, card);
   }
 
   edgesLayer.appendChild(edgeFrag);
@@ -2714,6 +2736,7 @@ function getMinZoom() {
 function applyTransform() {
   const { x, y, k } = state.transform;
   viewport.setAttribute("transform", `translate(${x}, ${y}) scale(${k})`);
+  nodesLayer.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
   document.getElementById("zoom-label").textContent = `${Math.round(k * 100)}%`;
   canvasPane.classList.toggle("zoom-far", NODES.length >= 30 && k < 0.24);
   scheduleMinimapRender();
@@ -3011,6 +3034,7 @@ window.addEventListener("mouseup", () => {
       const mid = touchMid(e.touches[0], e.touches[1], rect);
       mode = "pinch";
       moved = true;
+      canvasPane.classList.add("dragging");
       pinchStart = {
         dist: Math.max(1, touchDist(e.touches[0], e.touches[1])),
         mx: mid.x,
@@ -3028,7 +3052,10 @@ window.addEventListener("mouseup", () => {
       const t = e.touches[0];
       const dx = t.clientX - panStart.x;
       const dy = t.clientY - panStart.y;
-      if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+      if (!moved && Math.hypot(dx, dy) > 6) {
+        moved = true;
+        canvasPane.classList.add("dragging");
+      }
       if (moved) {
         e.preventDefault();
         state.transform.x = panStart.tx + dx;
@@ -3043,6 +3070,7 @@ window.addEventListener("mouseup", () => {
       if (mode !== "pinch") {
         mode = "pinch";
         moved = true;
+        canvasPane.classList.add("dragging");
         pinchStart = {
           dist,
           mx: mid.x,
@@ -3071,6 +3099,7 @@ window.addEventListener("mouseup", () => {
       panStart = { x: t.clientX, y: t.clientY, tx: state.transform.x, ty: state.transform.y };
     } else if (e.touches.length === 0) {
       mode = null;
+      canvasPane.classList.remove("dragging");
     }
   }
 
