@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Proof Dependency DAG</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -332,6 +332,7 @@
     width: 100%;
     height: 100%;
     display: block;
+    touch-action: none;
   }
 
   /* Empty / Loader Overlay */
@@ -913,11 +914,389 @@
   }
 
   .katex-display { margin: 0.55em 0 !important; overflow-x: auto; overflow-y: hidden; }
+
+  .topbar-controls { display: contents; }
+  .mobile-only { display: none; }
+  .hud-mobile-only { display: none; }
+  .sheet-bar { display: none; }
+
+  /* Mobile Responsive Layout */
+  @media (max-width: 768px) {
+    .app {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .mobile-only { display: inline-flex; }
+    .hud-mobile-only { display: inline-flex; }
+    .hud-hint { display: none; }
+
+    .topbar {
+      padding: 8px 12px;
+      gap: 6px;
+    }
+    .brand {
+      flex: 1 1 100%;
+      margin-right: 0;
+    }
+    .brand-heading {
+      width: 100%;
+      gap: 6px;
+    }
+    .brand-title {
+      flex: 1;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-heading .btn-icon {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+    }
+    #btn-mobile-controls {
+      position: relative;
+    }
+    #btn-mobile-controls.has-active::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2563eb;
+    }
+    .brand-sub {
+      overflow: hidden;
+    }
+    #stats-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: none;
+    }
+    .topbar.controls-open .topbar-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .topbar-controls .divider-v {
+      display: none;
+    }
+    .topbar-controls .search-wrap {
+      order: -1;
+      max-width: none;
+      min-width: 0;
+      width: 100%;
+    }
+    .topbar-controls .search-input {
+      font-size: 16px;
+      padding: 7px 32px 7px 10px;
+    }
+    .topbar-controls .search-clear {
+      font-size: 18px;
+      width: 28px;
+      height: 28px;
+    }
+    .topbar-controls .toggle-pill {
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+    .topbar-controls .btn {
+      padding: 7px 11px;
+      font-size: 12.5px;
+    }
+
+    .file-error {
+      margin: 4px 12px;
+    }
+
+    .filterbar {
+      padding: 6px 12px;
+      gap: 6px;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filterbar::-webkit-scrollbar {
+      display: none;
+    }
+    .filter-label {
+      flex-shrink: 0;
+    }
+    .chip {
+      padding: 4px 10px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .legend-inline {
+      flex-shrink: 0;
+      padding-left: 4px;
+    }
+
+    .workspace {
+      --sheet-peek-h: 82px;
+      overflow: hidden;
+    }
+    .panel-resizer {
+      display: none;
+    }
+
+    .canvas-hud {
+      left: 10px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 6px;
+      gap: 4px;
+    }
+    .workspace.has-graph .canvas-hud {
+      bottom: calc(var(--sheet-peek-h) + env(safe-area-inset-bottom, 0px) + 10px);
+    }
+    .canvas-hud .btn-icon {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+    }
+    #hud-fit {
+      height: 32px;
+      padding: 0 10px;
+      align-items: center;
+    }
+
+    .cone-banner {
+      top: 10px;
+      max-width: calc(100% - 20px);
+      padding: 6px 10px;
+      font-size: 11.5px;
+      gap: 8px;
+    }
+    #cone-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cone-banner button {
+      flex-shrink: 0;
+      padding: 3px 9px;
+    }
+
+    .empty-overlay {
+      padding: 16px;
+    }
+    .empty-card {
+      width: 100%;
+      padding: 20px 18px;
+    }
+
+    /* Bottom Sheet Inspector */
+    .inspector {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100% !important;
+      min-width: 0;
+      max-width: none;
+      height: clamp(260px, 50vh, 65vh);
+      height: clamp(260px, 50dvh, 65dvh);
+      max-height: 100vh;
+      max-height: 100dvh;
+      border-top: 1px solid var(--border-strong);
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.14);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow: hidden;
+      z-index: 18;
+      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.2s ease;
+    }
+    .inspector.sheet-dragging {
+      transition: none;
+      z-index: 40;
+    }
+    .inspector[data-sheet="hidden"] {
+      transform: translateY(110%);
+      pointer-events: none;
+    }
+    .inspector[data-sheet="peek"] {
+      height: calc(var(--sheet-peek-h) + env(safe-area-inset-bottom, 0px));
+    }
+    .inspector[data-sheet="half"] {
+      height: clamp(260px, 50vh, 65vh);
+      height: clamp(260px, 50dvh, 65dvh);
+    }
+    .inspector[data-sheet="full"] {
+      height: 82vh;
+      height: 82dvh;
+    }
+    .inspector[data-sheet="fullscreen"] {
+      height: 100vh;
+      height: 100dvh;
+      border-top: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding-top: env(safe-area-inset-top, 0px);
+      z-index: 40;
+    }
+
+    .sheet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: 28px;
+      flex: 0 0 28px;
+      background: #fcfbf8;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .sheet-handle-wrap {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sheet-pill {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+    .sheet-controls {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sheet-btn {
+      width: 24px;
+      height: 24px;
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-muted);
+    }
+    .sheet-btn:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .inspector[data-sheet="peek"] #sheet-collapse {
+      display: none;
+    }
+    .inspector[data-sheet="fullscreen"] #sheet-expand {
+      display: none;
+    }
+
+    .inspector-head {
+      padding: 4px 14px 10px;
+      touch-action: none;
+    }
+    .inspector[data-sheet="peek"] .inspector-head {
+      padding: 0 14px 10px;
+      border-bottom: none;
+      cursor: pointer;
+    }
+    .inspector[data-sheet="peek"] .ins-meta {
+      margin-bottom: 3px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .inspector[data-sheet="peek"] .ins-ref {
+      display: none;
+    }
+    .inspector[data-sheet="peek"] .ins-title {
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inspector[data-sheet="peek"] .ins-actions,
+    .inspector[data-sheet="peek"] .inspector-body {
+      display: none;
+    }
+
+    .ins-title {
+      font-size: 15.5px;
+    }
+    .ins-actions {
+      margin-top: 8px;
+      gap: 6px;
+    }
+    .ins-actions .btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .inspector-body {
+      padding: 12px 14px 24px;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .math-box {
+      padding: 10px 12px;
+      font-size: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .proof-content {
+      padding: 10px 12px;
+      font-size: 13.5px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .dep-item {
+      padding: 8px 10px;
+      min-height: 40px;
+    }
+
+    .modal-backdrop {
+      align-items: stretch;
+      justify-content: stretch;
+      background: var(--surface);
+    }
+    .modal {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .modal-head {
+      padding: 12px 14px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      flex: 1;
+      padding: 12px 14px 24px;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .topo-item {
+      padding: 10px 12px;
+    }
+    .topo-item-head {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+  }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
+  <header class="topbar" id="topbar">
     <div class="brand">
       <div class="brand-heading">
         <div class="brand-title" id="brand-title">Proof Dependency DAG</div>
@@ -927,6 +1306,13 @@
           </svg>
         </button>
         <input type="file" id="file-input" accept=".json,application/json" hidden>
+        <button id="btn-mobile-controls" class="btn btn-icon mobile-only" type="button" aria-label="Toggle controls and search" aria-expanded="false" aria-controls="topbar-controls" title="Controls & search">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/>
+            <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/>
+            <line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="var(--surface)"/>
+          </svg>
+        </button>
       </div>
       <div class="brand-sub">
         <span id="status-dot" class="status-dot warn"></span>
@@ -934,33 +1320,35 @@
       </div>
     </div>
 
-    <div class="divider-v"></div>
+    <div class="topbar-controls" id="topbar-controls">
+      <div class="divider-v"></div>
 
-    <div class="control-group">
-      <label id="tr-toggle" class="toggle-pill" title="Show only the transitive reduction (Hasse diagram) of the dependency DAG">
-        <input type="checkbox" id="tr-checkbox">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        <span>Transitive Reduction</span>
-      </label>
+      <div class="control-group">
+        <label id="tr-toggle" class="toggle-pill" title="Show only the transitive reduction (Hasse diagram) of the dependency DAG">
+          <input type="checkbox" id="tr-checkbox">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span>Transitive Reduction</span>
+        </label>
 
-      <label id="mark-red-toggle" class="toggle-pill" title="Style transitive (redundant) edges with dashed amber lines when viewing the full DAG">
-        <input type="checkbox" id="mark-red-checkbox" checked>
-        <span>Mark Redundant</span>
-      </label>
-    </div>
+        <label id="mark-red-toggle" class="toggle-pill" title="Style transitive (redundant) edges with dashed amber lines when viewing the full DAG">
+          <input type="checkbox" id="mark-red-checkbox" checked>
+          <span>Mark Redundant</span>
+        </label>
+      </div>
 
-    <div class="divider-v"></div>
+      <div class="divider-v"></div>
 
-    <div class="control-group">
-      <button id="btn-orient" class="btn" title="Switch between Top-to-Bottom and Left-to-Right layout">Layout: Top → Bottom</button>
-      <button id="btn-fit" class="btn" title="Fit entire DAG in viewport">Fit View</button>
-      <button id="btn-main" class="btn" hidden>Main Theorem</button>
-      <button id="btn-list" class="btn" title="Read all statements in topological order">Linear Order</button>
-    </div>
+      <div class="control-group">
+        <button id="btn-orient" class="btn" title="Switch between Top-to-Bottom and Left-to-Right layout">Layout: Top → Bottom</button>
+        <button id="btn-fit" class="btn" title="Fit entire DAG in viewport">Fit View</button>
+        <button id="btn-main" class="btn" hidden>Main Theorem</button>
+        <button id="btn-list" class="btn" title="Read all statements in topological order">Linear Order</button>
+      </div>
 
-    <div class="search-wrap">
-      <input id="search-input" class="search-input" type="text" placeholder="Search id, title, statement…">
-      <button id="search-clear" class="search-clear" title="Clear search">&times;</button>
+      <div class="search-wrap">
+        <input id="search-input" class="search-input" type="text" placeholder="Search id, title, statement…">
+        <button id="search-clear" class="search-clear" title="Clear search">&times;</button>
+      </div>
     </div>
   </header>
   <div id="file-error" class="file-error" role="alert" hidden></div>
@@ -1018,14 +1406,32 @@
         <button id="zoom-out" class="btn btn-icon" title="Zoom out">−</button>
         <span id="zoom-label" class="zoom-label">100%</span>
         <button id="zoom-in" class="btn btn-icon" title="Zoom in">+</button>
-        <span style="margin-left:4px">Drag to pan · Scroll to zoom · Click a node to inspect</span>
+        <button id="hud-fit" class="btn hud-mobile-only" type="button" title="Fit entire DAG in viewport">Fit</button>
+        <span class="hud-hint" style="margin-left:4px">Drag to pan · Scroll to zoom · Click a node to inspect</span>
       </div>
     </main>
 
     <div class="panel-resizer" id="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Resize detail panel" title="Drag to resize detail panel · Double-click to reset"></div>
 
-    <aside class="inspector" id="inspector">
-      <div class="inspector-head">
+    <aside class="inspector" id="inspector" data-sheet="hidden">
+      <div class="sheet-bar" id="sheet-bar">
+        <div class="sheet-handle-wrap" id="sheet-handle" aria-label="Drag to resize detail panel">
+          <span class="sheet-pill"></span>
+        </div>
+        <div class="sheet-controls">
+          <button id="sheet-expand" class="btn btn-icon sheet-btn" type="button" aria-label="Expand details" title="Expand details">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"/>
+            </svg>
+          </button>
+          <button id="sheet-collapse" class="btn btn-icon sheet-btn" type="button" aria-label="Minimize details" title="Minimize details">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="inspector-head" id="inspector-head">
         <div class="ins-meta" id="ins-meta"></div>
         <h1 class="ins-title" id="ins-title">No statement loaded</h1>
         <div class="ins-actions" id="ins-actions"></div>
@@ -1112,6 +1518,55 @@ const viewport = document.getElementById("viewport");
 const edgesLayer = document.getElementById("edges-layer");
 const nodesLayer = document.getElementById("nodes-layer");
 const canvasPane = document.getElementById("canvas-pane");
+const topbarEl = document.getElementById("topbar");
+const workspaceEl = document.querySelector(".workspace");
+const inspectorEl = document.getElementById("inspector");
+const mobileControlsBtn = document.getElementById("btn-mobile-controls");
+
+const mobileMql = window.matchMedia("(max-width: 768px)");
+function isMobileLayout() {
+  return mobileMql.matches;
+}
+
+const SHEET_STOPS = ["peek", "half", "full", "fullscreen"];
+let sheetState = "hidden"; // "hidden" | "peek" | "half" | "full" | "fullscreen"
+let suppressCanvasClickUntil = 0;
+
+function setSheetState(nextState) {
+  sheetState = nextState;
+  inspectorEl.style.height = "";
+  inspectorEl.dataset.sheet = nextState;
+  if (nextState === "fullscreen") setMobileControlsOpen(false);
+}
+
+function getSheetHeights() {
+  const vpH = window.innerHeight || workspaceEl.getBoundingClientRect().height;
+  const peekH = 82;
+  const halfH = Math.min(vpH * 0.65, Math.max(260, vpH * 0.50));
+  const fullH = vpH * 0.82;
+  const fullscreenH = vpH;
+  return { peekH, halfH, fullH, fullscreenH };
+}
+
+function getCoveredBottomHeight() {
+  if (!isMobileLayout() || sheetState === "hidden") return 0;
+  const { peekH, halfH, fullH, fullscreenH } = getSheetHeights();
+  if (sheetState === "peek") return peekH;
+  if (sheetState === "half") return halfH;
+  if (sheetState === "full") return fullH;
+  return fullscreenH;
+}
+
+function setMobileControlsOpen(open) {
+  topbarEl.classList.toggle("controls-open", open);
+  mobileControlsBtn.classList.toggle("active", open);
+  mobileControlsBtn.setAttribute("aria-expanded", String(open));
+}
+
+function updateMobileControlsBadge() {
+  const hasActive = state.transitiveReduction || state.searchQuery.trim().length > 0;
+  mobileControlsBtn.classList.toggle("has-active", hasActive);
+}
 
 const edgeEls = new Map();
 const nodeEls = new Map();
@@ -1332,11 +1787,15 @@ function loadDatabase(rawDb, sourceLabel = "") {
   state.searchQuery = "";
   document.getElementById("search-input").value = "";
   document.getElementById("search-clear").classList.remove("visible");
+  updateMobileControlsBadge();
+  setMobileControlsOpen(false);
 
   buildSectionChips();
   computeLayout();
   buildGraphDOM();
-  selectNode(MAIN_IDS[0] ?? SINKS[0] ?? NODES[NODES.length - 1].id);
+  workspaceEl.classList.add("has-graph");
+  selectNode(MAIN_IDS[0] ?? SINKS[0] ?? NODES[NODES.length - 1].id, false, { openSheet: false });
+  setSheetState("peek");
   fitView();
   document.getElementById("empty-overlay").classList.remove("visible");
   document.getElementById("list-modal").classList.remove("open");
@@ -1543,14 +2002,17 @@ function buildGraphDOM() {
     g.appendChild(fo);
 
     g.addEventListener("click", (ev) => {
+      if (Date.now() < suppressCanvasClickUntil) return;
       ev.stopPropagation();
       selectNode(n.id);
     });
-    g.addEventListener("mouseenter", () => {
+    g.addEventListener("pointerenter", (ev) => {
+      if (ev.pointerType === "touch") return;
       state.hoveredId = n.id;
       updateGraphVisuals();
     });
-    g.addEventListener("mouseleave", () => {
+    g.addEventListener("pointerleave", (ev) => {
+      if (ev.pointerType === "touch") return;
       state.hoveredId = null;
       updateGraphVisuals();
     });
@@ -1695,10 +2157,17 @@ function updateStats() {
   stats.title = stats.textContent;
 }
 
-function selectNode(id, panTo = false) {
+function selectNode(id, panTo = false, opts = {}) {
   if (!nodeMap.has(id)) return;
+  const changed = state.selectedId !== id;
   state.selectedId = id;
   renderInspector(id);
+  if (changed) {
+    document.getElementById("inspector-body").scrollTop = 0;
+  }
+  if (isMobileLayout() && opts.openSheet !== false && (sheetState === "peek" || sheetState === "hidden")) {
+    setSheetState("half");
+  }
   updateGraphVisuals();
   if (panTo) centerOnNode(id);
 }
@@ -1730,10 +2199,16 @@ function renderInspector(id) {
     </button>
     ${descCount > 0 ? `<button class="btn ${state.coneMode?.id === id && state.coneMode?.kind === "descendants" ? "active" : ""}" id="act-desc">Descendants (${descCount})</button>` : ""}
   `;
-  document.getElementById("act-center").onclick = () => centerOnNode(id);
+  document.getElementById("act-center").onclick = () => {
+    if (isMobileLayout()) setSheetState("peek");
+    centerOnNode(id);
+  };
   document.getElementById("act-anc").onclick = () => {
     state.coneMode = (state.coneMode?.id === id && state.coneMode?.kind === "ancestors")
       ? null : { id, kind: "ancestors" };
+    if (isMobileLayout() && state.coneMode && (sheetState === "full" || sheetState === "fullscreen")) {
+      setSheetState("half");
+    }
     renderInspector(id);
     updateGraphVisuals();
   };
@@ -1742,6 +2217,9 @@ function renderInspector(id) {
     descBtn.onclick = () => {
       state.coneMode = (state.coneMode?.id === id && state.coneMode?.kind === "descendants")
         ? null : { id, kind: "descendants" };
+      if (isMobileLayout() && state.coneMode && (sheetState === "full" || sheetState === "fullscreen")) {
+        setSheetState("half");
+      }
       renderInspector(id);
       updateGraphVisuals();
     };
@@ -1836,14 +2314,18 @@ function fitView() {
   if (!NODES.length) return;
   const rect = canvasPane.getBoundingClientRect();
   const b = getBounds();
-  const pad = 42;
+  const mobile = isMobileLayout();
+  const coveredBottom = getCoveredBottomHeight();
+  const visH = mobile ? Math.max(120, rect.height - coveredBottom) : rect.height;
+  const pad = mobile ? 22 : 42;
+  const minK = mobile ? 0.12 : 0.18;
   const k = Math.min(
     1.15,
-    Math.max(0.18, Math.min((rect.width - pad * 2) / b.w, (rect.height - pad * 2) / b.h))
+    Math.max(minK, Math.min((rect.width - pad * 2) / b.w, (visH - pad * 2) / b.h))
   );
   state.transform.k = k;
   state.transform.x = (rect.width - b.w * k) / 2 - b.minX * k;
-  state.transform.y = (rect.height - b.h * k) / 2 - b.minY * k;
+  state.transform.y = (visH - b.h * k) / 2 - b.minY * k;
   applyTransform();
 }
 
@@ -1851,10 +2333,13 @@ function centerOnNode(id) {
   const p = positions.get(id);
   if (!p) return;
   const rect = canvasPane.getBoundingClientRect();
-  const k = Math.max(state.transform.k, 0.85);
+  const mobile = isMobileLayout();
+  const coveredBottom = getCoveredBottomHeight();
+  const visH = mobile ? Math.max(120, rect.height - coveredBottom) : rect.height;
+  const k = Math.max(state.transform.k, mobile ? 0.72 : 0.85);
   state.transform.k = k;
   state.transform.x = rect.width / 2 - (p.x + NODE_W / 2) * k;
-  state.transform.y = rect.height / 2 - (p.y + NODE_H / 2) * k;
+  state.transform.y = visH / 2 - (p.y + NODE_H / 2) * k;
   applyTransform();
 }
 
@@ -1878,6 +2363,117 @@ window.addEventListener("mouseup", () => {
   canvasPane.classList.remove("dragging");
 });
 
+// Touch pan & pinch-to-zoom on canvas
+(function initCanvasTouch() {
+  let mode = null; // "pan" | "pinch"
+  let panStart = { x: 0, y: 0, tx: 0, ty: 0 };
+  let pinchStart = { dist: 1, mx: 0, my: 0, tx: 0, ty: 0, k: 1 };
+  let moved = false;
+
+  function touchDist(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+
+  function touchMid(t1, t2, rect) {
+    return {
+      x: (t1.clientX + t2.clientX) / 2 - rect.left,
+      y: (t1.clientY + t2.clientY) / 2 - rect.top,
+    };
+  }
+
+  canvasPane.addEventListener("touchstart", (e) => {
+    if (!NODES.length || e.target.closest(".empty-overlay, .canvas-hud, .cone-banner")) return;
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      mode = "pan";
+      moved = false;
+      panStart = { x: t.clientX, y: t.clientY, tx: state.transform.x, ty: state.transform.y };
+    } else if (e.touches.length === 2) {
+      e.preventDefault();
+      const rect = canvasPane.getBoundingClientRect();
+      const mid = touchMid(e.touches[0], e.touches[1], rect);
+      mode = "pinch";
+      moved = true;
+      pinchStart = {
+        dist: Math.max(1, touchDist(e.touches[0], e.touches[1])),
+        mx: mid.x,
+        my: mid.y,
+        tx: state.transform.x,
+        ty: state.transform.y,
+        k: state.transform.k,
+      };
+    }
+  }, { passive: false });
+
+  canvasPane.addEventListener("touchmove", (e) => {
+    if (!mode || !NODES.length) return;
+    if (mode === "pan" && e.touches.length === 1) {
+      const t = e.touches[0];
+      const dx = t.clientX - panStart.x;
+      const dy = t.clientY - panStart.y;
+      if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+      if (moved) {
+        e.preventDefault();
+        state.transform.x = panStart.tx + dx;
+        state.transform.y = panStart.ty + dy;
+        applyTransform();
+      }
+    } else if (e.touches.length === 2) {
+      e.preventDefault();
+      const rect = canvasPane.getBoundingClientRect();
+      const mid = touchMid(e.touches[0], e.touches[1], rect);
+      const dist = Math.max(1, touchDist(e.touches[0], e.touches[1]));
+      if (mode !== "pinch") {
+        mode = "pinch";
+        moved = true;
+        pinchStart = {
+          dist,
+          mx: mid.x,
+          my: mid.y,
+          tx: state.transform.x,
+          ty: state.transform.y,
+          k: state.transform.k,
+        };
+        return;
+      }
+      const newK = Math.min(2.4, Math.max(0.12, pinchStart.k * (dist / pinchStart.dist)));
+      const ratio = newK / pinchStart.k;
+      state.transform.k = newK;
+      state.transform.x = mid.x - (pinchStart.mx - pinchStart.tx) * ratio;
+      state.transform.y = mid.y - (pinchStart.my - pinchStart.ty) * ratio;
+      applyTransform();
+    }
+  }, { passive: false });
+
+  function onTouchEnd(e) {
+    if (!mode) return;
+    if (moved) suppressCanvasClickUntil = Date.now() + 300;
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      mode = "pan";
+      panStart = { x: t.clientX, y: t.clientY, tx: state.transform.x, ty: state.transform.y };
+    } else if (e.touches.length === 0) {
+      mode = null;
+    }
+  }
+
+  canvasPane.addEventListener("touchend", onTouchEnd);
+  canvasPane.addEventListener("touchcancel", onTouchEnd);
+})();
+
+// On mobile, tapping empty canvas dismisses open controls drawer or collapses sheet to peek
+canvasPane.addEventListener("click", (e) => {
+  if (!isMobileLayout() || Date.now() < suppressCanvasClickUntil) return;
+  if (e.target.closest(".node-g, .canvas-hud, .empty-overlay, .cone-banner")) return;
+  if (topbarEl.classList.contains("controls-open")) {
+    setMobileControlsOpen(false);
+    return;
+  }
+  if (sheetState === "half" || sheetState === "full" || sheetState === "fullscreen") {
+    setSheetState("peek");
+  }
+});
+
 canvasPane.addEventListener("wheel", (e) => {
   if (!NODES.length) return;
   e.preventDefault();
@@ -1897,8 +2493,9 @@ function zoomBy(factor) {
   if (!NODES.length) return;
   const rect = canvasPane.getBoundingClientRect();
   const cx = rect.width / 2;
-  const cy = rect.height / 2;
-  const newK = Math.min(2.4, Math.max(0.15, state.transform.k * factor));
+  const visH = isMobileLayout() ? Math.max(120, rect.height - getCoveredBottomHeight()) : rect.height;
+  const cy = visH / 2;
+  const newK = Math.min(2.4, Math.max(isMobileLayout() ? 0.12 : 0.15, state.transform.k * factor));
   const ratio = newK / state.transform.k;
   state.transform.x = cx - (cx - state.transform.x) * ratio;
   state.transform.y = cy - (cy - state.transform.y) * ratio;
@@ -2005,6 +2602,7 @@ trCheckbox.addEventListener("change", () => {
   state.transitiveReduction = trCheckbox.checked;
   trToggle.classList.toggle("active", state.transitiveReduction);
   document.getElementById("mark-red-toggle").style.opacity = state.transitiveReduction ? "0.45" : "1";
+  updateMobileControlsBadge();
   if (state.selectedId) renderInspector(state.selectedId);
   updateGraphVisuals();
 });
@@ -2027,13 +2625,29 @@ document.getElementById("btn-orient").addEventListener("click", (e) => {
   fitView();
 });
 
-document.getElementById("btn-fit").addEventListener("click", fitView);
+function handleFitView() {
+  if (isMobileLayout()) {
+    setMobileControlsOpen(false);
+    if (sheetState === "full" || sheetState === "fullscreen") setSheetState("peek");
+  }
+  fitView();
+}
+
+document.getElementById("btn-fit").addEventListener("click", handleFitView);
+document.getElementById("hud-fit").addEventListener("click", handleFitView);
 document.getElementById("btn-main").addEventListener("click", () => {
   if (!MAIN_IDS.length) return;
+  if (isMobileLayout()) setMobileControlsOpen(false);
   const nextIndex = (MAIN_IDS.indexOf(state.selectedId) + 1) % MAIN_IDS.length;
   selectNode(MAIN_IDS[nextIndex], true);
 });
-document.getElementById("btn-list").addEventListener("click", openTopoModal);
+document.getElementById("btn-list").addEventListener("click", () => {
+  if (isMobileLayout()) setMobileControlsOpen(false);
+  openTopoModal();
+});
+mobileControlsBtn.addEventListener("click", () => {
+  setMobileControlsOpen(!topbarEl.classList.contains("controls-open"));
+});
 document.getElementById("modal-close").addEventListener("click", () => {
   document.getElementById("list-modal").classList.remove("open");
 });
@@ -2091,16 +2705,126 @@ const searchClear = document.getElementById("search-clear");
 searchInput.addEventListener("input", () => {
   state.searchQuery = searchInput.value;
   searchClear.classList.toggle("visible", state.searchQuery.length > 0);
+  updateMobileControlsBadge();
   updateGraphVisuals();
+});
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && isMobileLayout()) {
+    searchInput.blur();
+    setMobileControlsOpen(false);
+    const q = state.searchQuery.trim().toLowerCase();
+    if (q) {
+      const firstMatch = NODES.find(n =>
+        `${n.id} ${n.title} ${n.statement} ${n.proof || ""}`.toLowerCase().includes(q)
+      );
+      if (firstMatch) selectNode(firstMatch.id, true);
+    }
+  }
 });
 searchClear.addEventListener("click", () => {
   searchInput.value = "";
   state.searchQuery = "";
   searchClear.classList.remove("visible");
+  updateMobileControlsBadge();
   updateGraphVisuals();
 });
 
-// Resizable detail panel
+// Mobile bottom sheet drag & toggle controls
+(function initMobileSheet() {
+  const sheetBar = document.getElementById("sheet-bar");
+  const inspectorHead = document.getElementById("inspector-head");
+  const expandBtn = document.getElementById("sheet-expand");
+  const collapseBtn = document.getElementById("sheet-collapse");
+
+  expandBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const idx = SHEET_STOPS.indexOf(sheetState);
+    if (idx >= 0 && idx < SHEET_STOPS.length - 1) setSheetState(SHEET_STOPS[idx + 1]);
+  });
+
+  collapseBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const idx = SHEET_STOPS.indexOf(sheetState);
+    if (idx > 0) setSheetState(SHEET_STOPS[idx - 1]);
+  });
+
+  let dragging = false;
+  let startY = 0;
+  let startH = 0;
+  let lastY = 0;
+  let lastTime = 0;
+  let velocityY = 0;
+  let didDrag = false;
+
+  function onPointerDown(e) {
+    if (!isMobileLayout() || sheetState === "hidden") return;
+    if (e.target.closest("button, a, input")) return;
+    dragging = true;
+    didDrag = false;
+    startY = e.clientY;
+    lastY = e.clientY;
+    lastTime = performance.now();
+    velocityY = 0;
+    startH = inspectorEl.getBoundingClientRect().height;
+    inspectorEl.classList.add("sheet-dragging");
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e) {
+    if (!dragging) return;
+    const dy = startY - e.clientY;
+    if (!didDrag && Math.abs(dy) > 5) didDrag = true;
+    if (!didDrag) return;
+    const now = performance.now();
+    const dt = Math.max(1, now - lastTime);
+    velocityY = (e.clientY - lastY) / dt; // positive = dragging down
+    lastY = e.clientY;
+    lastTime = now;
+    const { peekH, fullscreenH } = getSheetHeights();
+    const nextH = Math.min(fullscreenH, Math.max(peekH, startH + dy));
+    inspectorEl.style.height = `${nextH}px`;
+  }
+
+  function onPointerUp(e) {
+    if (!dragging) return;
+    dragging = false;
+    inspectorEl.classList.remove("sheet-dragging");
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    if (!didDrag) {
+      inspectorEl.style.height = "";
+      if (sheetState === "peek") setSheetState("half");
+      return;
+    }
+
+    const curH = inspectorEl.getBoundingClientRect().height;
+    const { peekH, halfH, fullH, fullscreenH } = getSheetHeights();
+    const stopHeights = [peekH, halfH, fullH, fullscreenH];
+    let nearestIdx = 0;
+    for (let i = 1; i < stopHeights.length; i++) {
+      if (Math.abs(curH - stopHeights[i]) < Math.abs(curH - stopHeights[nearestIdx])) {
+        nearestIdx = i;
+      }
+    }
+    const startIdx = Math.max(0, SHEET_STOPS.indexOf(sheetState));
+    let targetIdx = nearestIdx;
+    if (velocityY < -0.45) {
+      targetIdx = Math.min(SHEET_STOPS.length - 1, Math.max(nearestIdx, startIdx + 1));
+    } else if (velocityY > 0.45) {
+      targetIdx = Math.max(0, Math.min(nearestIdx, startIdx - 1));
+    }
+    setSheetState(SHEET_STOPS[targetIdx]);
+  }
+
+  for (const el of [sheetBar, inspectorHead]) {
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+  }
+})();
+
+// Resizable detail panel (desktop) + layout mode synchronization
 (function initPanelResizer() {
   const inspector = document.getElementById("inspector");
   const resizer = document.getElementById("panel-resizer");
@@ -2115,6 +2839,7 @@ searchClear.addEventListener("click", () => {
   }
 
   function applyWidth(w, persist = false) {
+    if (isMobileLayout()) return;
     const clamped = clampWidth(w);
     inspector.style.width = `${clamped}px`;
     if (persist) {
@@ -2122,17 +2847,25 @@ searchClear.addEventListener("click", () => {
     }
   }
 
-  try {
-    const saved = Number(localStorage.getItem(STORAGE_KEY));
-    if (Number.isFinite(saved) && saved >= MIN_W) applyWidth(saved, false);
-  } catch (_) {}
+  function restoreDesktopWidth() {
+    let target = DEFAULT_W;
+    try {
+      const saved = Number(localStorage.getItem(STORAGE_KEY));
+      if (Number.isFinite(saved) && saved >= MIN_W) target = saved;
+    } catch (_) {}
+    applyWidth(target, false);
+  }
+
+  if (!isMobileLayout()) {
+    restoreDesktopWidth();
+  }
 
   let resizing = false;
   let startX = 0;
   let startW = DEFAULT_W;
 
   resizer.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || isMobileLayout()) return;
     e.preventDefault();
     resizing = true;
     startX = e.clientX;
@@ -2160,7 +2893,19 @@ searchClear.addEventListener("click", () => {
   resizer.addEventListener("pointercancel", stopResize);
   resizer.addEventListener("dblclick", () => applyWidth(DEFAULT_W, true));
 
+  mobileMql.addEventListener("change", (e) => {
+    if (e.matches) {
+      inspector.style.width = "";
+      setSheetState(NODES.length ? (sheetState === "hidden" ? "peek" : sheetState) : "hidden");
+    } else {
+      inspector.style.height = "";
+      setMobileControlsOpen(false);
+      restoreDesktopWidth();
+    }
+  });
+
   window.addEventListener("resize", () => {
+    if (isMobileLayout()) return;
     const cur = inspector.getBoundingClientRect().width;
     if (cur) applyWidth(cur, false);
   });
