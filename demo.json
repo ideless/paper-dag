@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "Cheeger's Inequality and Mixing on $d$-Regular Graphs",
+    "shortTitle": "Cheeger's Inequality & Mixing",
+    "authors": "Example Proof Dependency Database",
+    "source": "Classic spectral graph theory demo (Alon–Milman / Sinclair–Jerrum)",
+    "mainTheoremIds": ["thm-cheeger", "thm-mixing"]
+  },
+  "sections": [
+    { "id": "setup", "label": "1. Graph & Operators", "color": "#0f766e" },
+    { "id": "variational", "label": "2. Spectral Setup", "color": "#1d4ed8" },
+    { "id": "easy", "label": "3. Easy Bound & Mixing", "color": "#047857" },
+    { "id": "hard", "label": "4. Sweep Cuts", "color": "#7c3aed" },
+    { "id": "main", "label": "5. Main Results", "color": "#be123c" }
+  ],
+  "nodes": [
+    {
+      "id": "def-graph",
+      "kind": "definition",
+      "section": "setup",
+      "ref": "Sec. 1.1",
+      "title": "$d$-Regular Graph and Boundary",
+      "deps": [],
+      "statement": "Let $G=(V,E)$ be a finite connected $d$-regular graph on $n=|V|\\ge 2$ vertices. For $S\\subseteq V$, denote its edge boundary by $\\partial S = \\{\\{u,v\\}\\in E : u\\in S,\\, v\\notin S\\}$."
+    },
+    {
+      "id": "def-conductance",
+      "kind": "definition",
+      "section": "setup",
+      "ref": "Sec. 1.1",
+      "title": "Conductance and Cheeger Constant $h(G)$",
+      "deps": ["def-graph"],
+      "statement": "For nonempty $S\\subsetneq V$, define its *conductance* $\\phi(S) = \\frac{|\\partial S|}{d|S|}$ using `def-graph`. The *Cheeger constant* of $G$ is\n\n$$h(G) = \\min_{\\substack{S \\subset V \\\\ 1 \\le |S| \\le n/2}} \\phi(S).$$"
+    },
+    {
+      "id": "def-laplacian",
+      "kind": "definition",
+      "section": "setup",
+      "ref": "Sec. 1.2",
+      "title": "Normalized Adjacency $M$ and Laplacian $L$",
+      "deps": ["def-graph"],
+      "statement": "On $\\mathbb{R}^V$ with inner product $\\langle f,g\\rangle = \\sum_{u\\in V} f(u)g(u)$, define $(Mf)(u) = \\frac{1}{d}\\sum_{v\\sim u} f(v)$ and the normalized Laplacian $L = I - M$ for `def-graph`."
+    },
+    {
+      "id": "def-lazy-walk",
+      "kind": "definition",
+      "section": "setup",
+      "ref": "Sec. 1.3",
+      "title": "Lazy Random Walk Operator $P$",
+      "deps": ["def-laplacian"],
+      "statement": "The *lazy random walk* on $G$ has transition operator $P = \\frac{1}{2}(I + M) = I - \\frac{1}{2}L$ from `def-laplacian`, with uniform stationary distribution $\\pi = \\frac{1}{n}\\mathbf{1}$."
+    },
+    {
+      "id": "ext-spectral",
+      "kind": "external",
+      "section": "setup",
+      "ref": "Linear Algebra",
+      "title": "Real Spectral Theorem",
+      "deps": [],
+      "statement": "Every real symmetric operator on a finite-dimensional inner product space admits an orthonormal eigenbasis with real eigenvalues."
+    },
+    {
+      "id": "ext-cauchy-schwarz",
+      "kind": "external",
+      "section": "setup",
+      "ref": "Analysis",
+      "title": "Cauchy–Schwarz Inequality",
+      "deps": [],
+      "statement": "For any $a,b \\in \\mathbb{R}^m$, $\\left(\\sum_{i=1}^m a_i b_i\\right)^2 \\le \\left(\\sum_{i=1}^m a_i^2\\right)\\left(\\sum_{i=1}^m b_i^2\\right)$."
+    },
+    {
+      "id": "lem-dirichlet",
+      "kind": "lemma",
+      "section": "variational",
+      "ref": "Lem. 2.1",
+      "title": "Dirichlet Quadratic Form of $L$",
+      "deps": ["def-graph", "def-laplacian"],
+      "statement": "For every $f \\in \\mathbb{R}^V$,\n\n$$\\langle f, Lf\\rangle = \\frac{1}{d}\\sum_{\\{u,v\\}\\in E} (f(u) - f(v))^2.$$",
+      "proof": "Expanding $\\sum_{\\{u,v\\}\\in E}(f(u)-f(v))^2$ counts each $f(u)^2$ exactly $d$ times by `def-graph` and subtracts $2\\sum_{\\{u,v\\}\\in E} f(u)f(v) = d\\langle f, Mf\\rangle$. Dividing by $d$ yields $\\langle f,(I-M)f\\rangle = \\langle f,Lf\\rangle$ by `def-laplacian`."
+    },
+    {
+      "id": "lem-psd",
+      "kind": "lemma",
+      "section": "variational",
+      "ref": "Lem. 2.2",
+      "title": "Spectrum of $L$ Lies in $[0, 2]$",
+      "deps": ["def-laplacian", "ext-spectral", "lem-dirichlet"],
+      "statement": "The operator $L$ has real eigenvalues $0 = \\mu_1 \\le \\mu_2 \\le \\cdots \\le \\mu_n \\le 2$, with $L\\mathbf{1} = 0$.",
+      "proof": "Symmetry of `def-laplacian` and `ext-spectral` provide real eigenvalues. By `lem-dirichlet`, $\\langle f, Lf\\rangle \\ge 0$ with $L\\mathbf{1}=0$, and $(f(u)-f(v))^2 \\le 2(f(u)^2+f(v)^2)$ implies $\\langle f, Lf\\rangle \\le 2\\|f\\|_2^2$."
+    },
+    {
+      "id": "lem-connected",
+      "kind": "lemma",
+      "section": "variational",
+      "ref": "Lem. 2.3",
+      "title": "Strict Positivity of $\\mu_2$",
+      "deps": ["def-graph", "lem-dirichlet", "lem-psd"],
+      "statement": "Because $G$ is connected, $\\ker(L) = \\operatorname{span}(\\mathbf{1})$ and therefore $\\mu_2 > 0$.",
+      "proof": "If $Lf = 0$, then `lem-dirichlet` forces $f(u)=f(v)$ on every edge $\\{u,v\\}\\in E$. Connectivity from `def-graph` implies $f$ is constant, so $\\mu_1=0$ is simple and $\\mu_2 > 0$ by `lem-psd`."
+    },
+    {
+      "id": "prop-rayleigh",
+      "kind": "proposition",
+      "section": "variational",
+      "ref": "Prop. 2.4",
+      "title": "Rayleigh Quotient for $\\mu_2$",
+      "deps": ["ext-spectral", "lem-dirichlet", "lem-psd", "lem-connected"],
+      "statement": "The second eigenvalue is characterized by\n\n$$\\mu_2 = \\min_{\\substack{f \\ne 0 \\\\ f \\perp \\mathbf{1}}} \\frac{\\langle f, Lf\\rangle}{\\|f\\|_2^2} = \\min_{\\substack{f \\ne 0 \\\\ f \\perp \\mathbf{1}}} \\frac{\\sum_{\\{u,v\\}\\in E}(f(u)-f(v))^2}{d\\sum_{u\\in V} f(u)^2}.$$",
+      "proof": "Expand $f \\perp \\mathbf{1}$ in the orthonormal eigenbasis of $L$ from `ext-spectral` and `lem-psd`. Since $\\mathbf{1}/\\sqrt{n}$ spans the $\\mu_1$-eigenspace by `lem-connected`, $\\langle f,Lf\\rangle \\ge \\mu_2\\|f\\|_2^2$ with equality at a $\\mu_2$-eigenvector; substitute `lem-dirichlet`."
+    },
+    {
+      "id": "lem-indicator-test",
+      "kind": "lemma",
+      "section": "easy",
+      "ref": "Lem. 3.1",
+      "title": "Orthogonalized Cut Indicator Test Vector",
+      "deps": ["def-graph", "def-conductance", "lem-dirichlet"],
+      "statement": "For $S\\subset V$ with $1 \\le |S| \\le n/2$, the vector $f_S = \\mathbf{1}_S - \\frac{|S|}{n}\\mathbf{1}$ satisfies $f_S \\perp \\mathbf{1}$ and\n\n$$\\frac{\\langle f_S, Lf_S\\rangle}{\\|f_S\\|_2^2} = \\frac{n}{n-|S|}\\,\\phi(S) \\le 2\\phi(S).$$",
+      "proof": "Directly $\\langle f_S, \\mathbf{1}\\rangle = 0$ and $\\|f_S\\|_2^2 = |S|(1 - |S|/n)$. Constant shifts leave edge differences unchanged, so `lem-dirichlet` gives $\\langle f_S, Lf_S\\rangle = |\\partial S|/d = |S|\\phi(S)$ by `def-graph` and `def-conductance`. Since $|S|\\le n/2$, $\\frac{n}{n-|S|} \\le 2$."
+    },
+    {
+      "id": "prop-cheeger-easy",
+      "kind": "proposition",
+      "section": "easy",
+      "ref": "Prop. 3.2",
+      "title": "Easy Direction of Cheeger's Inequality",
+      "deps": ["def-conductance", "prop-rayleigh", "lem-indicator-test"],
+      "statement": "Every connected $d$-regular graph satisfies $\\mu_2 \\le 2h(G)$.",
+      "proof": "Let $S$ achieve $h(G)$ in `def-conductance` and evaluate `prop-rayleigh` at $f_S$ from `lem-indicator-test` to obtain $\\mu_2 \\le 2\\phi(S) = 2h(G)$."
+    },
+    {
+      "id": "lem-walk-spectrum",
+      "kind": "lemma",
+      "section": "easy",
+      "ref": "Lem. 3.3",
+      "title": "Eigenvalues of the Lazy Walk $P$",
+      "deps": ["def-lazy-walk", "lem-psd"],
+      "statement": "The transition operator $P$ has eigenvalues $\\nu_i = 1 - \\frac{\\mu_i}{2} \\in [0, 1]$, with $\\nu_1 = 1$ and $\\nu_2 = 1 - \\frac{\\mu_2}{2}$.",
+      "proof": "Immediate from $P = I - \\frac{1}{2}L$ in `def-lazy-walk` and $\\mu_i \\in [0, 2]$ in `lem-psd`."
+    },
+    {
+      "id": "lem-l2-contraction",
+      "kind": "lemma",
+      "section": "easy",
+      "ref": "Lem. 3.4",
+      "title": "Spectral $\\ell_2$-Contraction on $\\mathbf{1}^\\perp$",
+      "deps": ["def-lazy-walk", "ext-spectral", "lem-connected", "lem-walk-spectrum"],
+      "statement": "For any distribution $p$ on $V$ and integer $t \\ge 0$,\n\n$$\\|P^t p - \\pi\\|_2 \\le \\left(1 - \\frac{\\mu_2}{2}\\right)^t \\|p - \\pi\\|_2.$$",
+      "proof": "Since $p - \\pi \\perp \\mathbf{1}$ and $P\\pi = \\pi$ by `def-lazy-walk` and `lem-connected`, expanding $p - \\pi$ in the eigenbasis from `ext-spectral` and applying `lem-walk-spectrum` scales every component by $\\nu_i \\in [0, 1 - \\mu_2/2]$."
+    },
+    {
+      "id": "lem-tv-l2",
+      "kind": "lemma",
+      "section": "easy",
+      "ref": "Lem. 3.5",
+      "title": "Total Variation Bound via $\\ell_2$-Norm",
+      "deps": ["ext-cauchy-schwarz"],
+      "statement": "For any probability distributions $p, q$ on an $n$-element set $V$, $\\|p - q\\|_{\\mathrm{TV}} = \\frac{1}{2}\\|p - q\\|_1 \\le \\frac{\\sqrt{n}}{2}\\|p - q\\|_2$.",
+      "proof": "Apply `ext-cauchy-schwarz` to $|p(u) - q(u)| \\cdot 1$ over $u \\in V$ to get $\\|p - q\\|_1 \\le \\sqrt{n}\\|p - q\\|_2$."
+    },
+    {
+      "id": "lem-truncation-support",
+      "kind": "lemma",
+      "section": "hard",
+      "ref": "Lem. 4.1",
+      "title": "Nonnegative Half-Supported Test Vector $g$",
+      "deps": ["def-laplacian", "lem-psd", "prop-rayleigh"],
+      "statement": "From a $\\mu_2$-eigenvector $f$ of $L$, there exists a nonzero $g \\in \\mathbb{R}_{\\ge 0}^V$ with $|\\operatorname{supp}(g)| \\le n/2$ satisfying $\\langle g, Lg\\rangle \\le \\mu_2 \\|g\\|_2^2$.",
+      "proof": "Replacing $f$ by $-f$ if needed, ensure $S_+ = \\{u : f(u) > 0\\}$ has $|S_+| \\le n/2$, and set $g(u) = \\max(f(u), 0)$. Because $M$ has nonnegative entries by `def-laplacian`, $(Mg)(u) \\ge (Mf)(u)$ for all $u \\in S_+$, so $(Lg)(u) \\le (Lf)(u) = \\mu_2 g(u)$. Multiplying by $g(u)\\ge 0$ and summing yields $\\langle g, Lg\\rangle \\le \\mu_2\\|g\\|_2^2$ using `lem-psd` and `prop-rayleigh`."
+    },
+    {
+      "id": "def-sweep-cuts",
+      "kind": "definition",
+      "section": "hard",
+      "ref": "Sec. 4.2",
+      "title": "Sweep Cuts of $g$",
+      "deps": ["def-graph", "lem-truncation-support"],
+      "statement": "Scale $g$ from `lem-truncation-support` so $\\max_u g(u) = 1$, and order vertices of `def-graph` as $g(v_1) \\ge g(v_2) \\ge \\cdots \\ge g(v_n) \\ge 0$. The *sweep cuts* are $S_k = \\{v_1, \\dots, v_k\\}$ for $1 \\le k \\le |\\operatorname{supp}(g)|$, with minimum conductance $\\phi^* = \\min_k \\phi(S_k)$."
+    },
+    {
+      "id": "lem-sweep-expectation",
+      "kind": "lemma",
+      "section": "hard",
+      "ref": "Lem. 4.2",
+      "title": "Randomized Threshold Cut Identity",
+      "deps": ["def-graph", "def-conductance", "def-sweep-cuts"],
+      "statement": "Draw $\\tau \\sim \\operatorname{Unif}(0,1)$ and let $S_\\tau = \\{u \\in V : g(u)^2 \\ge \\tau\\}$. Then $\\mathbb{E}[|S_\\tau|] = \\|g\\|_2^2$ and\n\n$$\\mathbb{E}[|\\partial S_\\tau|] = \\sum_{\\{u,v\\}\\in E} |g(u)^2 - g(v)^2| \\ge d\\,\\phi^* \\|g\\|_2^2.$$",
+      "proof": "Since $0 \\le g(u)^2 \\le 1$, $\\mathbb{P}(u\\in S_\\tau) = g(u)^2$, giving $\\mathbb{E}[|S_\\tau|] = \\|g\\|_2^2$. An edge $\\{u,v\\}$ is cut iff $\\tau$ lies between $g(u)^2$ and $g(v)^2$, which occurs with probability $|g(u)^2 - g(v)^2|$. Every nonempty $S_\\tau$ is a sweep cut from `def-sweep-cuts`, so $|\\partial S_\\tau| \\ge d\\phi^*|S_\\tau|$ by `def-graph` and `def-conductance`; taking expectations completes the bound."
+    },
+    {
+      "id": "lem-edge-sum-upper",
+      "kind": "lemma",
+      "section": "hard",
+      "ref": "Lem. 4.3",
+      "title": "Sum of Squared Endpoint Sums",
+      "deps": ["def-graph"],
+      "statement": "For every $g \\in \\mathbb{R}^V$, $\\sum_{\\{u,v\\}\\in E} (g(u) + g(v))^2 \\le 2d \\|g\\|_2^2$.",
+      "proof": "Applying $(a+b)^2 \\le 2(a^2+b^2)$ edgewise and summing over $E$ counts each $g(u)^2$ exactly $d$ times by `def-graph`, yielding $2d\\|g\\|_2^2$."
+    },
+    {
+      "id": "lem-cs-variation",
+      "kind": "lemma",
+      "section": "hard",
+      "ref": "Lem. 4.4",
+      "title": "Cauchy–Schwarz Bound on Quadratic Variation",
+      "deps": ["ext-cauchy-schwarz", "lem-dirichlet", "lem-edge-sum-upper"],
+      "statement": "For any $g \\in \\mathbb{R}_{\\ge 0}^V$,\n\n$$\\sum_{\\{u,v\\}\\in E} |g(u)^2 - g(v)^2| \\le d\\sqrt{2\\langle g, Lg\\rangle}\\,\\|g\\|_2.$$",
+      "proof": "Factor $|g(u)^2-g(v)^2| = |g(u)-g(v)|(g(u)+g(v))$ and apply `ext-cauchy-schwarz`. The first sum equals $d\\langle g, Lg\\rangle$ by `lem-dirichlet` and the second is at most $2d\\|g\\|_2^2$ by `lem-edge-sum-upper`; taking square roots gives the bound."
+    },
+    {
+      "id": "prop-cheeger-hard",
+      "kind": "proposition",
+      "section": "hard",
+      "ref": "Prop. 4.5",
+      "title": "Hard Direction of Cheeger's Inequality",
+      "deps": ["def-conductance", "lem-truncation-support", "def-sweep-cuts", "lem-sweep-expectation", "lem-cs-variation"],
+      "statement": "Every connected $d$-regular graph satisfies $\\frac{h(G)^2}{2} \\le \\mu_2$, and the best sweep cut satisfies $\\phi^* \\le \\sqrt{2\\mu_2}$.",
+      "proof": "Combine `lem-sweep-expectation` and `lem-cs-variation` for $g$ from `lem-truncation-support`: $d\\phi^*\\|g\\|_2^2 \\le d\\sqrt{2\\langle g,Lg\\rangle}\\,\\|g\\|_2 \\le d\\sqrt{2\\mu_2}\\,\\|g\\|_2^2$. Canceling $d\\|g\\|_2^2 > 0$ yields $\\phi^* \\le \\sqrt{2\\mu_2}$. Since every sweep cut in `def-sweep-cuts` has size at most $n/2$, `def-conductance` gives $h(G) \\le \\phi^* \\le \\sqrt{2\\mu_2}$."
+    },
+    {
+      "id": "thm-cheeger",
+      "kind": "theorem",
+      "section": "main",
+      "ref": "Thm. 1.1",
+      "title": "Discrete Cheeger Inequality",
+      "deps": ["def-conductance", "lem-psd", "prop-cheeger-easy", "prop-cheeger-hard"],
+      "statement": "For every finite connected $d$-regular graph $G$, the Cheeger constant $h(G)$ and second Laplacian eigenvalue $\\mu_2$ satisfy\n\n$$\\frac{h(G)^2}{2} \\le \\mu_2 \\le 2h(G).$$",
+      "proof": "Directly combines the upper bound $\\mu_2 \\le 2h(G)$ from `prop-cheeger-easy` and the lower bound $h(G)^2/2 \\le \\mu_2$ from `prop-cheeger-hard`, with $h(G)$ and $\\mu_2$ defined in `def-conductance` and `lem-psd`."
+    },
+    {
+      "id": "thm-mixing",
+      "kind": "theorem",
+      "section": "main",
+      "ref": "Thm. 1.2",
+      "title": "Conductance Bound on Mixing Time",
+      "deps": ["def-lazy-walk", "lem-l2-contraction", "lem-tv-l2", "thm-cheeger"],
+      "statement": "From any starting vertex $x \\in V$, the lazy random walk satisfies $\\|P^t\\delta_x - \\pi\\|_{\\mathrm{TV}} \\le \\varepsilon$ for all\n\n$$t \\ge \\frac{4}{h(G)^2}\\ln\\!\\left(\\frac{\\sqrt{n}}{2\\varepsilon}\\right).$$",
+      "proof": "Applying `lem-tv-l2` and `lem-l2-contraction` to $p = \\delta_x$ with $\\|\\delta_x - \\pi\\|_2 \\le 1$ gives $\\|P^t\\delta_x - \\pi\\|_{\\mathrm{TV}} \\le \\frac{\\sqrt{n}}{2}(1 - \\mu_2/2)^t \\le \\frac{\\sqrt{n}}{2}e^{-\\mu_2 t/2}$ via `def-lazy-walk`. Substituting $\\mu_2 \\ge h(G)^2/2$ from `thm-cheeger` yields $\\|P^t\\delta_x - \\pi\\|_{\\mathrm{TV}} \\le \\frac{\\sqrt{n}}{2}e^{-h(G)^2 t/4} \\le \\varepsilon$."
+    },
+    {
+      "id": "cor-spectral-partition",
+      "kind": "corollary",
+      "section": "main",
+      "ref": "Cor. 5.1",
+      "title": "Quadratic Cut Guarantee for Spectral Partitioning",
+      "deps": ["def-conductance", "prop-cheeger-hard", "thm-cheeger"],
+      "statement": "Evaluating the sweep cuts of a $\\mu_2$-eigenvector produces a cut $S$ with $|S| \\le n/2$ and $\\phi(S) \\le 2\\sqrt{h(G)}$.",
+      "proof": "By `prop-cheeger-hard`, the best sweep cut satisfies $\\phi^* \\le \\sqrt{2\\mu_2}$. Applying $\\mu_2 \\le 2h(G)$ from `thm-cheeger` gives $\\phi^* \\le 2\\sqrt{h(G)}$ relative to `def-conductance`."
+    },
+    {
+      "id": "rem-tightness",
+      "kind": "remark",
+      "section": "main",
+      "ref": "Rem. 5.2",
+      "title": "Tightness on Cycles and Hypercubes",
+      "deps": ["def-graph", "def-conductance", "thm-cheeger"],
+      "statement": "On the $n$-cycle $C_n$, $h(C_n) = \\Theta(1/n)$ and $\\mu_2 = 1 - \\cos(2\\pi/n) = \\Theta(1/n^2)$, matching the quadratic lower bound of `thm-cheeger`; on the $k$-cube $Q_k$, $h(Q_k) = 1/k$ and $\\mu_2 = 2/k$, matching the linear upper bound for `def-graph` and `def-conductance`."
+    }
+  ]
+}

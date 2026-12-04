@@ -464,6 +464,13 @@
     border-radius: 4px;
     color: var(--ink);
   }
+  .empty-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .file-error {
     font-size: 12px;
     color: #b91c1c;
@@ -1610,8 +1617,11 @@
       <div class="empty-overlay visible" id="empty-overlay">
         <div class="empty-card">
           <h2>Open a proof DAG</h2>
-          <p>Choose a JSON file or drop it onto this window.</p>
-          <button id="empty-load-btn" class="btn btn-primary">Choose JSON File…</button>
+          <p>Choose a JSON file, drop it onto this window, or explore the built-in example.</p>
+          <div class="empty-actions">
+            <button id="empty-load-btn" class="btn btn-primary" type="button">Choose JSON File…</button>
+            <button id="empty-demo-btn" class="btn" type="button">Load Example</button>
+          </div>
         </div>
       </div>
 
@@ -3269,6 +3279,34 @@ const viewerReady = new Promise(resolve => {
   document.addEventListener("DOMContentLoaded", resolve, { once: true });
 });
 
+async function loadUrl(url, label = url) {
+  const request = ++latestOpen;
+  const error = document.getElementById("file-error");
+  error.hidden = true;
+  setLoadingOverlay(true, `Loading ${label}…`);
+  try {
+    await nextPaint();
+    if (request !== latestOpen) return;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const parsed = await response.json();
+    await viewerReady;
+    if (request !== latestOpen) return;
+    if (Array.isArray(parsed?.nodes) && parsed.nodes.length >= 40) {
+      setLoadingOverlay(true, `Rendering ${parsed.nodes.length} statements…`);
+      await nextPaint();
+      if (request !== latestOpen) return;
+    }
+    loadDatabase(parsed, label);
+  } catch (err) {
+    if (request !== latestOpen) return;
+    error.textContent = `Could not load "${label}". ${err.message}`;
+    error.hidden = false;
+  } finally {
+    if (request === latestOpen) setLoadingOverlay(false);
+  }
+}
+
 async function loadFileObject(file) {
   const request = ++latestOpen;
   const error = document.getElementById("file-error");
@@ -3394,6 +3432,10 @@ document.getElementById("btn-minimap").addEventListener("click", () => {
 const fileInput = document.getElementById("file-input");
 document.getElementById("btn-load").addEventListener("click", () => fileInput.click());
 document.getElementById("empty-load-btn").addEventListener("click", () => fileInput.click());
+document.getElementById("empty-demo-btn").addEventListener("click", () => loadUrl("./demo.json", "demo.json"));
+if (new URLSearchParams(window.location.search).has("demo")) {
+  loadUrl("./demo.json", "demo.json");
+}
 fileInput.addEventListener("change", () => {
   if (fileInput.files && fileInput.files[0]) {
     loadFileObject(fileInput.files[0]);
