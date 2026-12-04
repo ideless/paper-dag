@@ -216,10 +216,45 @@
   }
 
   .search-wrap {
-    position: relative;
+    display: flex;
+    align-items: stretch;
     flex: 1;
-    min-width: 150px;
-    max-width: 260px;
+    min-width: 190px;
+    max-width: 300px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .search-wrap:focus-within {
+    border-color: #2563eb;
+    background: #fff;
+  }
+  .search-field {
+    flex: 0 0 auto;
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    border-right: 1px solid var(--border);
+    background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 5px center;
+    background-size: 9px 9px;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 0 17px 0 7px;
+    outline: none;
+    cursor: pointer;
+  }
+  .search-field:hover,
+  .search-field:focus {
+    color: var(--ink);
+  }
+  .search-input-box {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
   }
   .search-input {
     width: 100%;
@@ -231,12 +266,21 @@
     color: var(--ink);
     outline: none;
   }
+  .search-wrap .search-input {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 6px 26px 6px 8px;
+  }
   .search-wrap.has-query .search-input {
     padding-right: 98px;
   }
   .search-input:focus {
     border-color: #2563eb;
     background: #fff;
+  }
+  .search-wrap .search-input:focus {
+    background: transparent;
   }
   .search-nav {
     position: absolute;
@@ -1111,9 +1155,12 @@
     flex-wrap: wrap;
     flex-shrink: 0;
   }
-  .modal-toolbar .search-input {
-    flex: 1 1 180px;
-    min-width: 140px;
+  .modal-toolbar .topo-search-wrap {
+    flex: 1 1 220px;
+    min-width: 180px;
+    max-width: none;
+  }
+  .modal-toolbar .topo-search-wrap .search-input {
     padding-right: 10px;
   }
   .modal-select {
@@ -1253,6 +1300,11 @@
       max-width: none;
       min-width: 0;
       width: 100%;
+    }
+    .topbar-controls .search-field {
+      font-size: 12.5px;
+      padding: 0 20px 0 8px;
+      background-position: right 6px center;
     }
     .topbar-controls .search-input {
       font-size: 16px;
@@ -1559,9 +1611,17 @@
       padding: 8px 14px;
       gap: 6px;
     }
-    .modal-toolbar .search-input {
-      font-size: 16px;
+    .modal-toolbar .topo-search-wrap {
       flex: 1 1 100%;
+    }
+    .modal-toolbar .topo-search-wrap .search-field {
+      font-size: 12.5px;
+      padding: 0 20px 0 8px;
+      background-position: right 6px center;
+    }
+    .modal-toolbar .topo-search-wrap .search-input {
+      font-size: 16px;
+      padding: 7px 10px;
     }
     .modal-select {
       flex: 1 1 0;
@@ -1642,17 +1702,27 @@
       </div>
 
       <div class="search-wrap" id="search-wrap">
-        <input id="search-input" class="search-input" type="text" placeholder="Search id, title, statement…">
-        <div class="search-nav" id="search-nav">
-          <span class="search-count" id="search-count"></span>
-          <button id="search-prev" class="search-nav-btn" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match">
-            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-          <button id="search-next" class="search-nav-btn" type="button" title="Next match (Enter)" aria-label="Next match">
-            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
+        <select id="search-field" class="search-field" aria-label="Search field" title="Field to search">
+          <option value="all">All</option>
+          <option value="id">ID</option>
+          <option value="title">Title</option>
+          <option value="ref">Ref</option>
+          <option value="kind">Kind</option>
+          <option value="statement">Statement</option>
+        </select>
+        <div class="search-input-box">
+          <input id="search-input" class="search-input" type="text" placeholder="Search id, title, ref, kind, statement…">
+          <div class="search-nav" id="search-nav">
+            <span class="search-count" id="search-count"></span>
+            <button id="search-prev" class="search-nav-btn" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match">
+              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button id="search-next" class="search-nav-btn" type="button" title="Next match (Enter)" aria-label="Next match">
+              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <button id="search-clear" class="search-clear" title="Clear search">&times;</button>
         </div>
-        <button id="search-clear" class="search-clear" title="Clear search">&times;</button>
       </div>
     </div>
   </header>
@@ -1787,7 +1857,19 @@
       <button class="btn" id="modal-close">Close</button>
     </div>
     <div class="modal-toolbar" id="topo-toolbar">
-      <input id="topo-search" class="search-input" type="text" placeholder="Filter statements…">
+      <div class="search-wrap topo-search-wrap">
+        <select id="topo-search-field" class="search-field" aria-label="Filter field" title="Field to filter">
+          <option value="all">All</option>
+          <option value="id">ID</option>
+          <option value="title">Title</option>
+          <option value="ref">Ref</option>
+          <option value="kind">Kind</option>
+          <option value="statement">Statement</option>
+        </select>
+        <div class="search-input-box">
+          <input id="topo-search" class="search-input" type="text" placeholder="Filter id, title, ref, kind, statement…">
+        </div>
+      </div>
       <select id="topo-sec-filter" class="modal-select" aria-label="Filter by section"></select>
       <select id="topo-kind-filter" class="modal-select" aria-label="Filter by kind"></select>
       <span class="topo-match-info" id="topo-match-info"></span>
@@ -1861,6 +1943,7 @@ const state = {
   markRedundant: true,
   activeSection: null,
   searchQuery: "",
+  searchField: "all",
   coneMode: null,
   transform: { x: 40, y: 40, k: 0.65 },
 };
@@ -2133,10 +2216,23 @@ function loadDatabase(rawDb, sourceLabel = "") {
   brandEl.title = stripMathDelimiters(fullTitle);
   renderMathIn(brandEl);
 
-  // Precompute lowercase search text once per database load
+  // Precompute lowercase per-field search text once per database load
   SEARCH_INDEX = new Map();
   for (const n of NODES) {
-    SEARCH_INDEX.set(n.id, `${n.id} ${n.title} ${n.ref} ${n.statement} ${n.proof || ""}`.toLowerCase());
+    const ks = getKindStyle(n.kind);
+    const id = String(n.id || "").toLowerCase();
+    const title = String(n.title || "").toLowerCase();
+    const ref = String(n.ref || "").toLowerCase();
+    const kind = [n.kind, ks.label, ks.full].filter(Boolean).join(" ").toLowerCase();
+    const statement = String(n.statement || "").toLowerCase();
+    SEARCH_INDEX.set(n.id, {
+      id,
+      title,
+      ref,
+      kind,
+      statement,
+      all: `${id} ${title} ${ref} ${kind} ${statement}`,
+    });
   }
 
   // Reset transient UI filters & history
@@ -2145,11 +2241,16 @@ function loadDatabase(rawDb, sourceLabel = "") {
   state.coneMode = null;
   state.hoveredId = null;
   state.searchQuery = "";
+  state.searchField = "all";
   SEARCH_MATCHES = [];
   searchMatchIndex = -1;
   navHistory = [];
   navIndex = -1;
   document.getElementById("search-input").value = "";
+  const searchFieldEl = document.getElementById("search-field");
+  searchFieldEl.value = "all";
+  syncSearchFieldWidth(searchFieldEl);
+  updateSearchPlaceholder(document.getElementById("search-input"), "all", "Search");
   document.getElementById("search-clear").classList.remove("visible");
   document.getElementById("search-wrap").classList.remove("has-query");
   updateMobileControlsBadge();
@@ -2393,6 +2494,36 @@ function getConeNodes() {
   return coneNodes;
 }
 
+let selectMeasureCtx = null;
+function syncSearchFieldWidth(selectEl) {
+  if (!selectEl) return;
+  const opt = selectEl.options[selectEl.selectedIndex];
+  const label = opt ? opt.text : "";
+  const cs = getComputedStyle(selectEl);
+  if (!selectMeasureCtx) {
+    selectMeasureCtx = document.createElement("canvas").getContext("2d");
+  }
+  selectMeasureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const textW = Math.ceil(selectMeasureCtx.measureText(label).width);
+  const padL = parseFloat(cs.paddingLeft) || 7;
+  const padR = parseFloat(cs.paddingRight) || 17;
+  selectEl.style.width = `${textW + padL + padR + 2}px`;
+}
+
+function updateSearchPlaceholder(inputEl, field, verb = "Search") {
+  inputEl.placeholder = field === "all"
+    ? `${verb} id, title, ref, kind, statement…`
+    : `${verb} ${field}…`;
+}
+
+function nodeMatchesSearch(id, query, field = "all") {
+  if (!query) return true;
+  const entry = SEARCH_INDEX.get(id);
+  if (!entry) return false;
+  const hay = entry[field] ?? entry.all;
+  return hay.includes(query);
+}
+
 function updateSearchNavUI() {
   const wrap = document.getElementById("search-wrap");
   const countEl = document.getElementById("search-count");
@@ -2433,8 +2564,7 @@ function updateGraphVisuals() {
   SEARCH_MATCHES = [];
   if (q) {
     for (const id of TOPO_ORDER) {
-      const hay = SEARCH_INDEX.get(id);
-      if (hay && hay.includes(q)) {
+      if (nodeMatchesSearch(id, q, state.searchField)) {
         matches.add(id);
         SEARCH_MATCHES.push(id);
       }
@@ -3253,6 +3383,7 @@ function renderNextTopoChunk() {
 function refreshTopoList() {
   const body = document.getElementById("topo-list-body");
   const q = document.getElementById("topo-search").value.trim().toLowerCase();
+  const field = document.getElementById("topo-search-field").value;
   const secVal = document.getElementById("topo-sec-filter").value;
   const kindVal = document.getElementById("topo-kind-filter").value;
 
@@ -3262,7 +3393,7 @@ function refreshTopoList() {
     const n = nodeMap.get(id);
     if (secVal && n.section !== secVal) continue;
     if (kindVal && n.kind !== kindVal) continue;
-    if (q && !(SEARCH_INDEX.get(id) || "").includes(q)) continue;
+    if (q && !nodeMatchesSearch(id, q, field)) continue;
     topoFilteredIds.push({ id, orderIdx: i });
   }
 
@@ -3305,8 +3436,13 @@ function openTopoModal() {
     .map(k => `<option value="${escapeHtml(k)}">${escapeHtml(getKindStyle(k).full)}</option>`)
     .join("");
 
-  document.getElementById("topo-search").value = state.searchQuery;
+  const topoField = document.getElementById("topo-search-field");
+  const topoInput = document.getElementById("topo-search");
+  topoField.value = state.searchField;
+  topoInput.value = state.searchQuery;
+  updateSearchPlaceholder(topoInput, topoField.value, "Filter");
   modal.classList.add("open");
+  syncSearchFieldWidth(topoField);
   refreshTopoList();
 }
 
@@ -3467,7 +3603,15 @@ document.getElementById("topo-list-body").addEventListener("click", (e) => {
   document.getElementById("list-modal").classList.remove("open");
   selectNode(target.dataset.jump, true);
 });
-document.getElementById("topo-search").addEventListener("input", refreshTopoList);
+const topoSearchInput = document.getElementById("topo-search");
+const topoSearchField = document.getElementById("topo-search-field");
+topoSearchInput.addEventListener("input", refreshTopoList);
+topoSearchField.addEventListener("change", () => {
+  syncSearchFieldWidth(topoSearchField);
+  updateSearchPlaceholder(topoSearchInput, topoSearchField.value, "Filter");
+  refreshTopoList();
+  topoSearchInput.focus();
+});
 document.getElementById("topo-sec-filter").addEventListener("change", refreshTopoList);
 document.getElementById("topo-kind-filter").addEventListener("change", refreshTopoList);
 document.getElementById("cone-fit").addEventListener("click", () => {
@@ -3531,7 +3675,17 @@ document.getElementById("zoom-in").addEventListener("click", () => zoomBy(1.22))
 document.getElementById("zoom-out").addEventListener("click", () => zoomBy(1 / 1.22));
 
 const searchInput = document.getElementById("search-input");
+const searchField = document.getElementById("search-field");
 const searchClear = document.getElementById("search-clear");
+syncSearchFieldWidth(searchField);
+searchField.addEventListener("change", () => {
+  state.searchField = searchField.value;
+  syncSearchFieldWidth(searchField);
+  updateSearchPlaceholder(searchInput, state.searchField, "Search");
+  searchMatchIndex = -1;
+  updateGraphVisuals();
+  searchInput.focus();
+});
 searchInput.addEventListener("input", () => {
   state.searchQuery = searchInput.value;
   searchMatchIndex = -1;
@@ -3795,6 +3949,8 @@ window.addEventListener("keydown", (e) => {
       setMobileControlsOpen(false);
       restoreDesktopWidth();
     }
+    syncSearchFieldWidth(document.getElementById("search-field"));
+    syncSearchFieldWidth(document.getElementById("topo-search-field"));
   });
 
   window.addEventListener("resize", () => {
