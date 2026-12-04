@@ -1680,18 +1680,12 @@
           <span class="switch-track"><span class="switch-thumb"></span></span>
           <span>Transitive Reduction</span>
         </label>
-
-        <label id="mark-red-toggle" class="toggle-pill" title="Style transitive (redundant) edges with dashed amber lines when viewing the full DAG">
-          <input type="checkbox" id="mark-red-checkbox" checked>
-          <span>Mark Redundant</span>
-        </label>
       </div>
 
       <div class="divider-v"></div>
 
       <div class="control-group">
         <button id="btn-orient" class="btn btn-orient" type="button" title="Switch between Top-to-Bottom and Left-to-Right layout" aria-label="Layout: Top to Bottom">
-          <span>Layout:</span>
           <span id="orient-from">Top</span>
           <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
           <span id="orient-to">Bottom</span>
@@ -1940,7 +1934,6 @@ const state = {
   selectedId: null,
   hoveredId: null,
   transitiveReduction: false,
-  markRedundant: true,
   activeSection: null,
   searchQuery: "",
   searchField: "all",
@@ -2594,7 +2587,7 @@ function updateGraphVisuals() {
     el.classList.toggle("hidden-tr", hiddenTR);
     if (hiddenTR) continue;
 
-    const isRedStyled = !state.transitiveReduction && state.markRedundant && edge.redundant;
+    const isRedStyled = edge.redundant;
     el.classList.toggle("redundant", isRedStyled);
     el.classList.remove("hl-in", "hl-out", "hl-cone", "dimmed");
 
@@ -3528,19 +3521,9 @@ const trCheckbox = document.getElementById("tr-checkbox");
 trCheckbox.addEventListener("change", () => {
   state.transitiveReduction = trCheckbox.checked;
   trToggle.classList.toggle("active", state.transitiveReduction);
-  document.getElementById("mark-red-toggle").style.opacity = state.transitiveReduction ? "0.45" : "1";
   updateMobileControlsBadge();
   updateStats();
   if (state.selectedId) renderInspector(state.selectedId);
-  updateGraphVisuals();
-});
-
-const markRedToggle = document.getElementById("mark-red-toggle");
-const markRedCheckbox = document.getElementById("mark-red-checkbox");
-markRedToggle.classList.add("active");
-markRedCheckbox.addEventListener("change", () => {
-  state.markRedundant = markRedCheckbox.checked;
-  markRedToggle.classList.toggle("active", state.markRedundant);
   updateGraphVisuals();
 });
 
