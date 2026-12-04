@@ -205,6 +205,15 @@
     font-size: 14px;
     font-weight: 600;
   }
+  .btn-orient {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-orient svg {
+    flex: 0 0 auto;
+    color: var(--ink-muted);
+  }
 
   .search-wrap {
     position: relative;
@@ -1579,7 +1588,12 @@
       <div class="divider-v"></div>
 
       <div class="control-group">
-        <button id="btn-orient" class="btn" title="Switch between Top-to-Bottom and Left-to-Right layout">Layout: Top → Bottom</button>
+        <button id="btn-orient" class="btn btn-orient" type="button" title="Switch between Top-to-Bottom and Left-to-Right layout" aria-label="Layout: Top to Bottom">
+          <span>Layout:</span>
+          <span id="orient-from">Top</span>
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span id="orient-to">Bottom</span>
+        </button>
         <button id="btn-fit" class="btn" title="Fit entire DAG in viewport">Fit View</button>
         <button id="btn-main" class="btn" hidden>Main Theorem</button>
         <button id="btn-list" class="btn" title="Read all statements in topological order">Linear Order</button>
@@ -1663,9 +1677,18 @@
       </svg>
 
       <div class="canvas-hud">
-        <button id="zoom-out" class="btn btn-icon" title="Zoom out">−</button>
+        <button id="zoom-out" class="btn btn-icon" type="button" title="Zoom out (-)" aria-label="Zoom out">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
         <span id="zoom-label" class="zoom-label">100%</span>
-        <button id="zoom-in" class="btn btn-icon" title="Zoom in">+</button>
+        <button id="zoom-in" class="btn btn-icon" type="button" title="Zoom in (+)" aria-label="Zoom in">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
         <button id="btn-minimap" class="btn btn-icon" type="button" title="Toggle minimap (M)" aria-label="Toggle minimap" aria-pressed="false">
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="16" rx="2"/>
@@ -3356,9 +3379,14 @@ markRedCheckbox.addEventListener("change", () => {
   updateGraphVisuals();
 });
 
-document.getElementById("btn-orient").addEventListener("click", async (e) => {
+const orientBtn = document.getElementById("btn-orient");
+const orientFromEl = document.getElementById("orient-from");
+const orientToEl = document.getElementById("orient-to");
+orientBtn.addEventListener("click", async () => {
   orientation = orientation === "TB" ? "LR" : "TB";
-  e.target.textContent = orientation === "TB" ? "Layout: Top → Bottom" : "Layout: Left → Right";
+  orientFromEl.textContent = orientation === "TB" ? "Top" : "Left";
+  orientToEl.textContent = orientation === "TB" ? "Bottom" : "Right";
+  orientBtn.setAttribute("aria-label", orientation === "TB" ? "Layout: Top to Bottom" : "Layout: Left to Right");
   if (!NODES.length) return;
   const showLoader = NODES.length >= 40;
   if (showLoader) {
