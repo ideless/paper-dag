@@ -210,7 +210,7 @@
     position: relative;
     flex: 1;
     min-width: 150px;
-    max-width: 240px;
+    max-width: 260px;
   }
   .search-input {
     width: 100%;
@@ -222,9 +222,53 @@
     color: var(--ink);
     outline: none;
   }
+  .search-wrap.has-query .search-input {
+    padding-right: 98px;
+  }
   .search-input:focus {
     border-color: #2563eb;
     background: #fff;
+  }
+  .search-nav {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    align-items: center;
+    gap: 2px;
+  }
+  .search-wrap.has-query .search-nav { display: inline-flex; }
+  .search-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+  .search-count.zero { color: #b91c1c; }
+  .search-nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    width: 18px;
+    height: 20px;
+    padding: 0;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .search-nav-btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .search-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
   }
   .search-clear {
     position: absolute;
@@ -348,6 +392,51 @@
     backdrop-filter: blur(4px);
   }
   .empty-overlay.visible { display: flex; }
+
+  /* Loading overlay */
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 25;
+    background: rgba(248, 247, 243, 0.86);
+    backdrop-filter: blur(4px);
+  }
+  .loading-overlay.visible { display: flex; }
+  .loading-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+    padding: 14px 20px;
+    box-shadow: var(--shadow-md);
+    max-width: min(360px, 90vw);
+  }
+  .loading-spinner {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border);
+    border-top-color: #1e293b;
+    animation: dag-spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  .loading-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @keyframes dag-spin {
+    to { transform: rotate(360deg); }
+  }
   .empty-card {
     max-width: 460px;
     background: var(--surface);
@@ -544,6 +633,53 @@
     color: #881337;
   }
 
+  /* Large graph performance & semantic zoom */
+  .canvas-pane.large-graph .node-card {
+    filter: none;
+  }
+  .canvas-pane.large-graph .edge-path,
+  .canvas-pane.large-graph .node-g,
+  .canvas-pane.large-graph .node-card,
+  .canvas-pane.dragging .edge-path,
+  .canvas-pane.dragging .node-g {
+    transition: none;
+  }
+  .canvas-pane.zoom-far .node-g:not(.selected):not(.is-main):not(.search-match) .node-fo {
+    display: none;
+  }
+  .canvas-pane.zoom-far .node-card {
+    stroke-width: 2.2;
+  }
+  .canvas-pane.zoom-far .edge-path.hl-in,
+  .canvas-pane.zoom-far .edge-path.hl-out,
+  .canvas-pane.zoom-far .edge-path.hl-cone {
+    stroke-width: 4;
+  }
+
+  /* Minimap */
+  .minimap {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: 188px;
+    height: 124px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    box-shadow: var(--shadow-md);
+    z-index: 10;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .minimap[hidden] { display: none; }
+  .minimap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
   /* Floating canvas HUD */
   .canvas-hud {
     position: absolute;
@@ -709,6 +845,26 @@
     gap: 6px;
     margin-top: 10px;
     flex-wrap: wrap;
+    align-items: center;
+  }
+  .ins-nav-group {
+    display: inline-flex;
+    gap: 3px;
+    margin-right: 2px;
+  }
+  .ins-nav-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ins-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    background: var(--surface);
   }
 
   .inspector-body {
@@ -887,6 +1043,36 @@
     justify-content: space-between;
   }
   .modal-head h2 { margin: 0; font-size: 15px; }
+  .modal-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    background: #fcfbf8;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .modal-toolbar .search-input {
+    flex: 1 1 180px;
+    min-width: 140px;
+    padding-right: 10px;
+  }
+  .modal-select {
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    max-width: 180px;
+  }
+  .topo-match-info {
+    font-size: 11.5px;
+    color: var(--ink-subtle);
+    white-space: nowrap;
+    margin-left: auto;
+  }
   .modal-body {
     overflow-y: auto;
     padding: 14px 18px 24px;
@@ -900,6 +1086,17 @@
     cursor: pointer;
   }
   .topo-item:hover { border-color: #2563eb; background: #fff; }
+  .topo-item.is-current {
+    border-color: #2563eb;
+    background: #f8fbff;
+  }
+  .topo-load-more {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    margin-top: 4px;
+    text-align: center;
+  }
   .topo-item-head {
     display: flex;
     align-items: center;
@@ -1003,6 +1200,18 @@
       font-size: 16px;
       padding: 7px 32px 7px 10px;
     }
+    .topbar-controls .search-wrap.has-query .search-input {
+      padding-right: 120px;
+    }
+    .topbar-controls .search-nav {
+      right: 34px;
+      gap: 4px;
+    }
+    .topbar-controls .search-nav-btn {
+      width: 24px;
+      height: 26px;
+      font-size: 18px;
+    }
     .topbar-controls .search-clear {
       font-size: 18px;
       width: 28px;
@@ -1070,6 +1279,16 @@
       height: 32px;
       padding: 0 10px;
       align-items: center;
+    }
+
+    .minimap {
+      right: 10px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      width: 118px;
+      height: 80px;
+    }
+    .workspace.has-graph .minimap {
+      bottom: calc(var(--sheet-peek-h) + env(safe-area-inset-bottom, 0px) + 10px);
     }
 
     .cone-banner {
@@ -1278,6 +1497,20 @@
       gap: 10px;
       flex-shrink: 0;
     }
+    .modal-toolbar {
+      padding: 8px 14px;
+      gap: 6px;
+    }
+    .modal-toolbar .search-input {
+      font-size: 16px;
+      flex: 1 1 100%;
+    }
+    .modal-select {
+      flex: 1 1 0;
+      max-width: none;
+      font-size: 13px;
+      padding: 7px 8px;
+    }
     .modal-body {
       flex: 1;
       padding: 12px 14px 24px;
@@ -1345,8 +1578,17 @@
         <button id="btn-list" class="btn" title="Read all statements in topological order">Linear Order</button>
       </div>
 
-      <div class="search-wrap">
+      <div class="search-wrap" id="search-wrap">
         <input id="search-input" class="search-input" type="text" placeholder="Search id, title, statement…">
+        <div class="search-nav" id="search-nav">
+          <span class="search-count" id="search-count"></span>
+          <button id="search-prev" class="search-nav-btn" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button id="search-next" class="search-nav-btn" type="button" title="Next match (Enter)" aria-label="Next match">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
         <button id="search-clear" class="search-clear" title="Clear search">&times;</button>
       </div>
     </div>
@@ -1373,9 +1615,17 @@
         </div>
       </div>
 
+      <div class="loading-overlay" id="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-card">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <span class="loading-text" id="loading-text">Loading…</span>
+        </div>
+      </div>
+
       <div class="cone-banner" id="cone-banner">
         <span id="cone-text"></span>
-        <button id="cone-clear">Clear isolation</button>
+        <button id="cone-fit" type="button">Fit</button>
+        <button id="cone-clear" type="button">Clear isolation</button>
       </div>
 
       <svg id="dag-svg" xmlns="http://www.w3.org/2000/svg">
@@ -1406,8 +1656,18 @@
         <button id="zoom-out" class="btn btn-icon" title="Zoom out">−</button>
         <span id="zoom-label" class="zoom-label">100%</span>
         <button id="zoom-in" class="btn btn-icon" title="Zoom in">+</button>
+        <button id="btn-minimap" class="btn btn-icon" type="button" title="Toggle minimap (M)" aria-label="Toggle minimap" aria-pressed="false">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <rect x="11" y="10" width="7" height="6" rx="1" fill="currentColor" fill-opacity="0.22"/>
+          </svg>
+        </button>
         <button id="hud-fit" class="btn hud-mobile-only" type="button" title="Fit entire DAG in viewport">Fit</button>
         <span class="hud-hint" style="margin-left:4px">Drag to pan · Scroll to zoom · Click a node to inspect</span>
+      </div>
+
+      <div class="minimap" id="minimap" hidden>
+        <canvas id="minimap-canvas"></canvas>
       </div>
     </main>
 
@@ -1450,6 +1710,12 @@
     <div class="modal-head">
       <h2>Topological Reading Order (<span id="topo-count">0</span> statements)</h2>
       <button class="btn" id="modal-close">Close</button>
+    </div>
+    <div class="modal-toolbar" id="topo-toolbar">
+      <input id="topo-search" class="search-input" type="text" placeholder="Filter statements…">
+      <select id="topo-sec-filter" class="modal-select" aria-label="Filter by section"></select>
+      <select id="topo-kind-filter" class="modal-select" aria-label="Filter by kind"></select>
+      <span class="topo-match-info" id="topo-match-info"></span>
     </div>
     <div class="modal-body" id="topo-list-body"></div>
   </div>
@@ -1496,6 +1762,17 @@ let SINKS = [];
 let DESCENDANTS = new Map();
 let ANCESTORS = new Map();
 let TR_EDGE_COUNT = 0;
+let SEARCH_INDEX = new Map();
+let SEARCH_MATCHES = [];
+let searchMatchIndex = -1;
+let navHistory = [];
+let navIndex = -1;
+let dynamicMinZoom = 0.12;
+let minimapVisible = false;
+let minimapRaf = 0;
+let minimapMap = null;
+let lastVisualMatches = new Set();
+let lastConeNodes = null;
 
 const NODE_W = 206;
 const NODE_H = 66;
@@ -1537,6 +1814,7 @@ function setSheetState(nextState) {
   inspectorEl.style.height = "";
   inspectorEl.dataset.sheet = nextState;
   if (nextState === "fullscreen") setMobileControlsOpen(false);
+  scheduleMinimapRender();
 }
 
 function getSheetHeights() {
@@ -1709,12 +1987,13 @@ function loadDatabase(rawDb, sourceLabel = "") {
   const queue = [];
   for (const n of NODES) if (indeg.get(n.id) === 0) queue.push(n.id);
   TOPO_ORDER = [];
-  while (queue.length) {
-    const u = queue.shift();
+  for (let qHead = 0; qHead < queue.length; qHead++) {
+    const u = queue[qHead];
     TOPO_ORDER.push(u);
     for (const v of outAdj.get(u)) {
-      indeg.set(v, indeg.get(v) - 1);
-      if (indeg.get(v) === 0) queue.push(v);
+      const next = indeg.get(v) - 1;
+      indeg.set(v, next);
+      if (next === 0) queue.push(v);
     }
   }
   IS_DAG = TOPO_ORDER.length === NODES.length;
@@ -1779,20 +2058,35 @@ function loadDatabase(rawDb, sourceLabel = "") {
   brandEl.title = stripMathDelimiters(fullTitle);
   renderMathIn(brandEl);
 
-  // Reset transient UI filters
+  // Precompute lowercase search text once per database load
+  SEARCH_INDEX = new Map();
+  for (const n of NODES) {
+    SEARCH_INDEX.set(n.id, `${n.id} ${n.title} ${n.ref} ${n.statement} ${n.proof || ""}`.toLowerCase());
+  }
+
+  // Reset transient UI filters & history
   state.selectedId = null;
   state.activeSection = null;
   state.coneMode = null;
   state.hoveredId = null;
   state.searchQuery = "";
+  SEARCH_MATCHES = [];
+  searchMatchIndex = -1;
+  navHistory = [];
+  navIndex = -1;
   document.getElementById("search-input").value = "";
   document.getElementById("search-clear").classList.remove("visible");
+  document.getElementById("search-wrap").classList.remove("has-query");
   updateMobileControlsBadge();
   setMobileControlsOpen(false);
+
+  canvasPane.classList.toggle("large-graph", NODES.length >= 40);
+  setMinimapVisible(NODES.length >= 25);
 
   buildSectionChips();
   computeLayout();
   buildGraphDOM();
+  updateStats();
   workspaceEl.classList.add("has-graph");
   selectNode(MAIN_IDS[0] ?? SINKS[0] ?? NODES[NODES.length - 1].id, false, { openSheet: false });
   setSheetState("peek");
@@ -1837,22 +2131,24 @@ function computeLayout() {
     });
   }
 
-  // Barycenter crossing minimization
+  // Barycenter crossing minimization (cached per layer)
   const posInLayer = new Map();
-  const refreshPos = () => {
-    for (const row of layers) row.forEach((u, idx) => posInLayer.set(u, idx));
+  const refreshLayerPos = (row) => {
+    for (let idx = 0; idx < row.length; idx++) posInLayer.set(row[idx], idx);
   };
-  refreshPos();
+  for (const row of layers) refreshLayerPos(row);
+
+  const bcScores = new Map();
+  const sortLayerByBarycenter = (row, adjMap) => {
+    bcScores.clear();
+    for (const u of row) bcScores.set(u, barycenter(adjMap.get(u), posInLayer, u));
+    row.sort((a, b) => bcScores.get(a) - bcScores.get(b));
+    refreshLayerPos(row);
+  };
 
   for (let iter = 0; iter < 14; iter++) {
-    for (let l = 1; l <= maxLayer; l++) {
-      layers[l].sort((a, b) => barycenter(inAdj.get(a), posInLayer, a) - barycenter(inAdj.get(b), posInLayer, b));
-      refreshPos();
-    }
-    for (let l = maxLayer - 1; l >= 0; l--) {
-      layers[l].sort((a, b) => barycenter(outAdj.get(a), posInLayer, a) - barycenter(outAdj.get(b), posInLayer, b));
-      refreshPos();
-    }
+    for (let l = 1; l <= maxLayer; l++) sortLayerByBarycenter(layers[l], inAdj);
+    for (let l = maxLayer - 1; l >= 0; l--) sortLayerByBarycenter(layers[l], outAdj);
   }
 
   positions = new Map();
@@ -1940,6 +2236,8 @@ function buildGraphDOM() {
   nodeEls.clear();
 
   const NS = "http://www.w3.org/2000/svg";
+  const edgeFrag = document.createDocumentFragment();
+  const nodeFrag = document.createDocumentFragment();
 
   for (const e of ALL_EDGES) {
     const path = document.createElementNS(NS, "path");
@@ -1948,8 +2246,8 @@ function buildGraphDOM() {
     path.setAttribute("marker-end", "url(#arrow-default)");
     path.dataset.source = e.source;
     path.dataset.target = e.target;
-    edgesLayer.appendChild(path);
-    edgeEls.set(e.id, { el: path, edge: e });
+    edgeFrag.appendChild(path);
+    edgeEls.set(e.id, { el: path, edge: e, marker: "url(#arrow-default)" });
   }
 
   for (const n of NODES) {
@@ -2017,12 +2315,58 @@ function buildGraphDOM() {
       updateGraphVisuals();
     });
 
-    nodesLayer.appendChild(g);
+    nodeFrag.appendChild(g);
     nodeEls.set(n.id, g);
   }
 
+  edgesLayer.appendChild(edgeFrag);
+  nodesLayer.appendChild(nodeFrag);
+
   renderMathIn(nodesLayer);
   updateGraphVisuals();
+}
+
+function getConeNodes() {
+  if (!state.coneMode || !nodeMap.has(state.coneMode.id)) return null;
+  const coneNodes = new Set([state.coneMode.id]);
+  if (state.coneMode.kind === "ancestors" || state.coneMode.kind === "both") {
+    for (const a of ANCESTORS.get(state.coneMode.id)) coneNodes.add(a);
+  }
+  if (state.coneMode.kind === "descendants" || state.coneMode.kind === "both") {
+    for (const d of DESCENDANTS.get(state.coneMode.id)) coneNodes.add(d);
+  }
+  return coneNodes;
+}
+
+function updateSearchNavUI() {
+  const wrap = document.getElementById("search-wrap");
+  const countEl = document.getElementById("search-count");
+  const prevBtn = document.getElementById("search-prev");
+  const nextBtn = document.getElementById("search-next");
+  const hasQuery = state.searchQuery.trim().length > 0;
+  wrap.classList.toggle("has-query", hasQuery);
+  if (!hasQuery) return;
+  const total = SEARCH_MATCHES.length;
+  const selIdx = state.selectedId ? SEARCH_MATCHES.indexOf(state.selectedId) : -1;
+  if (selIdx >= 0) searchMatchIndex = selIdx;
+  countEl.classList.toggle("zero", total === 0);
+  countEl.textContent = total === 0
+    ? "0"
+    : (searchMatchIndex >= 0 && searchMatchIndex < total ? `${searchMatchIndex + 1}/${total}` : `${total}`);
+  prevBtn.disabled = total === 0;
+  nextBtn.disabled = total === 0;
+}
+
+function jumpSearchMatch(delta) {
+  const total = SEARCH_MATCHES.length;
+  if (!total) return;
+  if (searchMatchIndex < 0 || searchMatchIndex >= total) {
+    searchMatchIndex = delta >= 0 ? 0 : total - 1;
+  } else {
+    searchMatchIndex = (searchMatchIndex + delta + total) % total;
+  }
+  selectNode(SEARCH_MATCHES[searchMatchIndex], true);
+  updateSearchNavUI();
 }
 
 function updateGraphVisuals() {
@@ -2031,33 +2375,36 @@ function updateGraphVisuals() {
   const q = state.searchQuery.trim().toLowerCase();
 
   const matches = new Set();
+  SEARCH_MATCHES = [];
   if (q) {
-    for (const n of NODES) {
-      const hay = `${n.id} ${n.title} ${n.statement} ${n.proof || ""}`.toLowerCase();
-      if (hay.includes(q)) matches.add(n.id);
+    for (const id of TOPO_ORDER) {
+      const hay = SEARCH_INDEX.get(id);
+      if (hay && hay.includes(q)) {
+        matches.add(id);
+        SEARCH_MATCHES.push(id);
+      }
     }
   }
+  if (searchMatchIndex >= SEARCH_MATCHES.length) searchMatchIndex = -1;
+  lastVisualMatches = matches;
+  updateSearchNavUI();
 
-  let coneNodes = null;
-  if (state.coneMode && nodeMap.has(state.coneMode.id)) {
-    coneNodes = new Set([state.coneMode.id]);
-    if (state.coneMode.kind === "ancestors" || state.coneMode.kind === "both") {
-      for (const a of ANCESTORS.get(state.coneMode.id)) coneNodes.add(a);
-    }
-    if (state.coneMode.kind === "descendants" || state.coneMode.kind === "both") {
-      for (const d of DESCENDANTS.get(state.coneMode.id)) coneNodes.add(d);
-    }
-  }
+  const coneNodes = getConeNodes();
+  lastConeNodes = coneNodes;
 
   const visibleIn = new Set();
   const visibleOut = new Set();
-  for (const e of ALL_EDGES) {
-    if (state.transitiveReduction && e.redundant) continue;
-    if (e.target === activeFocus) visibleIn.add(e.source);
-    if (e.source === activeFocus) visibleOut.add(e.target);
+  if (activeFocus) {
+    for (const e of ALL_EDGES) {
+      if (state.transitiveReduction && e.redundant) continue;
+      if (e.target === activeFocus) visibleIn.add(e.source);
+      if (e.source === activeFocus) visibleOut.add(e.target);
+    }
   }
 
-  for (const { el, edge } of edgeEls.values()) {
+  const raisedEdges = [];
+  for (const entry of edgeEls.values()) {
+    const { el, edge } = entry;
     const hiddenTR = state.transitiveReduction && edge.redundant;
     el.classList.toggle("hidden-tr", hiddenTR);
     if (hiddenTR) continue;
@@ -2074,9 +2421,11 @@ function updateGraphVisuals() {
         if (edge.target === activeFocus) {
           el.classList.add("hl-in");
           marker = "url(#arrow-in)";
+          raisedEdges.push(el);
         } else if (edge.source === activeFocus) {
           el.classList.add("hl-out");
           marker = "url(#arrow-out)";
+          raisedEdges.push(el);
         } else {
           el.classList.add("hl-cone");
           marker = "url(#arrow-cone)";
@@ -2090,9 +2439,11 @@ function updateGraphVisuals() {
       if (edge.target === activeFocus) {
         el.classList.add("hl-in");
         marker = "url(#arrow-in)";
+        raisedEdges.push(el);
       } else if (edge.source === activeFocus) {
         el.classList.add("hl-out");
         marker = "url(#arrow-out)";
+        raisedEdges.push(el);
       } else if (!sA && !sB) {
         el.classList.add("dimmed");
       }
@@ -2100,16 +2451,22 @@ function updateGraphVisuals() {
       if (edge.target === activeFocus) {
         el.classList.add("hl-in");
         marker = "url(#arrow-in)";
+        raisedEdges.push(el);
       } else if (edge.source === activeFocus) {
         el.classList.add("hl-out");
         marker = "url(#arrow-out)";
+        raisedEdges.push(el);
       } else if (state.hoveredId) {
         el.classList.add("dimmed");
       }
     }
 
-    el.setAttribute("marker-end", marker);
+    if (marker !== entry.marker) {
+      el.setAttribute("marker-end", marker);
+      entry.marker = marker;
+    }
   }
+  for (const el of raisedEdges) edgesLayer.appendChild(el);
 
   for (const [id, g] of nodeEls.entries()) {
     const n = nodeMap.get(id);
@@ -2140,7 +2497,7 @@ function updateGraphVisuals() {
     banner.classList.remove("visible");
   }
 
-  updateStats();
+  scheduleMinimapRender();
 }
 
 function updateStats() {
@@ -2157,9 +2514,22 @@ function updateStats() {
   stats.title = stats.textContent;
 }
 
+function navigateHistory(delta) {
+  const nextIdx = navIndex + delta;
+  if (nextIdx < 0 || nextIdx >= navHistory.length) return;
+  navIndex = nextIdx;
+  selectNode(navHistory[navIndex], true, { fromHistory: true });
+}
+
 function selectNode(id, panTo = false, opts = {}) {
   if (!nodeMap.has(id)) return;
   const changed = state.selectedId !== id;
+  if (!opts.fromHistory && navHistory[navIndex] !== id) {
+    navHistory.splice(navIndex + 1);
+    navHistory.push(id);
+    if (navHistory.length > 100) navHistory.shift();
+    navIndex = navHistory.length - 1;
+  }
   state.selectedId = id;
   renderInspector(id);
   if (changed) {
@@ -2191,14 +2561,26 @@ function renderInspector(id) {
 
   const ancCount = ANCESTORS.get(id).size;
   const descCount = DESCENDANTS.get(id).size;
+  const canBack = navIndex > 0;
+  const canFwd = navIndex >= 0 && navIndex < navHistory.length - 1;
   const actionsEl = document.getElementById("ins-actions");
   actionsEl.innerHTML = `
+    <span class="ins-nav-group">
+      <button class="btn ins-nav-btn" id="act-back" type="button" title="Back in history ([)" aria-label="Previous inspected statement" ${canBack ? "" : "disabled"}>
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <button class="btn ins-nav-btn" id="act-fwd" type="button" title="Forward in history (])" aria-label="Next inspected statement" ${canFwd ? "" : "disabled"}>
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </span>
     <button class="btn" id="act-center">Center on Canvas</button>
     <button class="btn ${state.coneMode?.id === id && state.coneMode?.kind === "ancestors" ? "active" : ""}" id="act-anc">
       Prerequisites (${ancCount})
     </button>
     ${descCount > 0 ? `<button class="btn ${state.coneMode?.id === id && state.coneMode?.kind === "descendants" ? "active" : ""}" id="act-desc">Descendants (${descCount})</button>` : ""}
   `;
+  document.getElementById("act-back").onclick = () => navigateHistory(-1);
+  document.getElementById("act-fwd").onclick = () => navigateHistory(1);
   document.getElementById("act-center").onclick = () => {
     if (isMobileLayout()) setSheetState("peek");
     centerOnNode(id);
@@ -2290,44 +2672,246 @@ function renderInspector(id) {
   renderMathIn(bodyEl);
 }
 
-/* ================= PAN & ZOOM ================= */
+/* ================= PAN, ZOOM & MINIMAP ================= */
+
+function getMinZoom() {
+  return Math.min(isMobileLayout() ? 0.12 : 0.15, dynamicMinZoom);
+}
 
 function applyTransform() {
   const { x, y, k } = state.transform;
   viewport.setAttribute("transform", `translate(${x}, ${y}) scale(${k})`);
   document.getElementById("zoom-label").textContent = `${Math.round(k * 100)}%`;
+  canvasPane.classList.toggle("zoom-far", NODES.length >= 30 && k < 0.24);
+  scheduleMinimapRender();
 }
 
-function getBounds() {
+function getBounds(idIterable = null) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const p of positions.values()) {
-    minX = Math.min(minX, p.x);
-    minY = Math.min(minY, p.y);
-    maxX = Math.max(maxX, p.x + NODE_W);
-    maxY = Math.max(maxY, p.y + NODE_H);
+  if (idIterable) {
+    for (const id of idIterable) {
+      const p = positions.get(id);
+      if (!p) continue;
+      minX = Math.min(minX, p.x);
+      minY = Math.min(minY, p.y);
+      maxX = Math.max(maxX, p.x + NODE_W);
+      maxY = Math.max(maxY, p.y + NODE_H);
+    }
+  } else {
+    for (const p of positions.values()) {
+      minX = Math.min(minX, p.x);
+      minY = Math.min(minY, p.y);
+      maxX = Math.max(maxX, p.x + NODE_W);
+      maxY = Math.max(maxY, p.y + NODE_H);
+    }
   }
   if (!Number.isFinite(minX)) return { minX: 0, minY: 0, maxX: 1, maxY: 1, w: 1, h: 1 };
   return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
 }
 
-function fitView() {
+function fitNodes(idIterable = null) {
   if (!NODES.length) return;
   const rect = canvasPane.getBoundingClientRect();
-  const b = getBounds();
   const mobile = isMobileLayout();
   const coveredBottom = getCoveredBottomHeight();
   const visH = mobile ? Math.max(120, rect.height - coveredBottom) : rect.height;
   const pad = mobile ? 22 : 42;
-  const minK = mobile ? 0.12 : 0.18;
-  const k = Math.min(
-    1.15,
-    Math.max(minK, Math.min((rect.width - pad * 2) / b.w, (visH - pad * 2) / b.h))
-  );
+
+  const fullB = getBounds();
+  const fullFitK = Math.min((rect.width - pad * 2) / fullB.w, (visH - pad * 2) / fullB.h);
+  dynamicMinZoom = Math.max(0.03, Math.min(mobile ? 0.12 : 0.15, fullFitK * 0.8));
+
+  const b = idIterable ? getBounds(idIterable) : fullB;
+  const rawK = Math.min((rect.width - pad * 2) / b.w, (visH - pad * 2) / b.h);
+  const k = Math.min(1.15, Math.max(dynamicMinZoom, rawK));
   state.transform.k = k;
   state.transform.x = (rect.width - b.w * k) / 2 - b.minX * k;
   state.transform.y = (visH - b.h * k) / 2 - b.minY * k;
   applyTransform();
 }
+
+function fitView() {
+  fitNodes(null);
+}
+
+function isAnyNodeInViewport(idIterable) {
+  const rect = canvasPane.getBoundingClientRect();
+  const visH = isMobileLayout() ? Math.max(120, rect.height - getCoveredBottomHeight()) : rect.height;
+  const { x, y, k } = state.transform;
+  const vx1 = -x / k;
+  const vy1 = -y / k;
+  const vx2 = (rect.width - x) / k;
+  const vy2 = (visH - y) / k;
+  for (const id of idIterable) {
+    const p = positions.get(id);
+    if (!p) continue;
+    if (p.x + NODE_W >= vx1 && p.x <= vx2 && p.y + NODE_H >= vy1 && p.y <= vy2) return true;
+  }
+  return false;
+}
+
+function setMinimapVisible(visible) {
+  minimapVisible = visible;
+  const box = document.getElementById("minimap");
+  const btn = document.getElementById("btn-minimap");
+  box.hidden = !visible || !NODES.length;
+  btn.classList.toggle("active", visible);
+  btn.setAttribute("aria-pressed", String(visible));
+  if (visible && NODES.length) scheduleMinimapRender();
+}
+
+function scheduleMinimapRender() {
+  if (!minimapVisible || !NODES.length || minimapRaf) return;
+  minimapRaf = requestAnimationFrame(() => {
+    minimapRaf = 0;
+    renderMinimap();
+  });
+}
+
+function renderMinimap() {
+  if (!minimapVisible || !NODES.length) return;
+  const box = document.getElementById("minimap");
+  const canvas = document.getElementById("minimap-canvas");
+  const w = box.clientWidth;
+  const h = box.clientHeight;
+  if (!w || !h) return;
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const b = getBounds();
+  const pad = 8;
+  const scale = Math.min((w - pad * 2) / b.w, (h - pad * 2) / b.h);
+  const ox = (w - b.w * scale) / 2 - b.minX * scale;
+  const oy = (h - b.h * scale) / 2 - b.minY * scale;
+  minimapMap = { scale, ox, oy };
+
+  const activeFocus = state.hoveredId || state.selectedId;
+  const q = state.searchQuery.trim().length > 0;
+  const cone = lastConeNodes;
+
+  // Background edges (skip full pass only if extremely dense)
+  if (ALL_EDGES.length <= 1500) {
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    for (const e of ALL_EDGES) {
+      if (state.transitiveReduction && e.redundant) continue;
+      const p1 = positions.get(e.source);
+      const p2 = positions.get(e.target);
+      if (!p1 || !p2) continue;
+      ctx.moveTo(ox + (p1.x + NODE_W / 2) * scale, oy + (p1.y + NODE_H / 2) * scale);
+      ctx.lineTo(ox + (p2.x + NODE_W / 2) * scale, oy + (p2.y + NODE_H / 2) * scale);
+    }
+    ctx.stroke();
+  }
+
+  // Highlighted edges around focus
+  if (activeFocus) {
+    for (const e of ALL_EDGES) {
+      if (state.transitiveReduction && e.redundant) continue;
+      if (e.target !== activeFocus && e.source !== activeFocus) continue;
+      const p1 = positions.get(e.source);
+      const p2 = positions.get(e.target);
+      if (!p1 || !p2) continue;
+      ctx.strokeStyle = e.target === activeFocus ? "#1d4ed8" : "#059669";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(ox + (p1.x + NODE_W / 2) * scale, oy + (p1.y + NODE_H / 2) * scale);
+      ctx.lineTo(ox + (p2.x + NODE_W / 2) * scale, oy + (p2.y + NODE_H / 2) * scale);
+      ctx.stroke();
+    }
+  }
+
+  // Nodes
+  const nw = Math.max(2.5, NODE_W * scale);
+  const nh = Math.max(2, NODE_H * scale);
+  for (const n of NODES) {
+    const p = positions.get(n.id);
+    if (!p) continue;
+    const nx = ox + p.x * scale;
+    const ny = oy + p.y * scale;
+
+    let dim = false;
+    if (cone) dim = !cone.has(n.id);
+    else if (q) dim = !lastVisualMatches.has(n.id);
+    else if (state.activeSection) dim = n.section !== state.activeSection && n.id !== state.selectedId;
+
+    const isSelected = n.id === state.selectedId;
+    const isMatch = q && lastVisualMatches.has(n.id);
+    const isMain = MAIN_IDS.includes(n.id);
+    const sec = getSectionMeta(n.section);
+
+    ctx.globalAlpha = dim ? 0.18 : 0.92;
+    ctx.fillStyle = isSelected ? "#1d4ed8" : isMatch ? "#d97706" : isMain ? "#be123c" : sec.color;
+    ctx.fillRect(nx, ny, nw, nh);
+    if (isSelected) {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#1d4ed8";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(nx - 1.5, ny - 1.5, nw + 3, nh + 3);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Viewport rectangle
+  const rect = canvasPane.getBoundingClientRect();
+  const visH = isMobileLayout() ? Math.max(120, rect.height - getCoveredBottomHeight()) : rect.height;
+  const { x, y, k } = state.transform;
+  const vx = ox + (-x / k) * scale;
+  const vy = oy + (-y / k) * scale;
+  const vw = (rect.width / k) * scale;
+  const vh = (visH / k) * scale;
+  ctx.fillStyle = "rgba(37, 99, 235, 0.11)";
+  ctx.strokeStyle = "rgba(37, 99, 235, 0.78)";
+  ctx.lineWidth = 1.25;
+  ctx.fillRect(vx, vy, vw, vh);
+  ctx.strokeRect(vx, vy, vw, vh);
+}
+
+(function initMinimapInteraction() {
+  const canvas = document.getElementById("minimap-canvas");
+  let draggingMap = false;
+
+  function panToClientPoint(clientX, clientY) {
+    if (!minimapMap || !NODES.length) return;
+    const mr = canvas.getBoundingClientRect();
+    const gx = (clientX - mr.left - minimapMap.ox) / minimapMap.scale;
+    const gy = (clientY - mr.top - minimapMap.oy) / minimapMap.scale;
+    const cr = canvasPane.getBoundingClientRect();
+    const visH = isMobileLayout() ? Math.max(120, cr.height - getCoveredBottomHeight()) : cr.height;
+    const k = state.transform.k;
+    state.transform.x = cr.width / 2 - gx * k;
+    state.transform.y = visH / 2 - gy * k;
+    applyTransform();
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+    draggingMap = true;
+    canvas.setPointerCapture(e.pointerId);
+    panToClientPoint(e.clientX, e.clientY);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!draggingMap) return;
+    panToClientPoint(e.clientX, e.clientY);
+  });
+  function stopMapDrag(e) {
+    if (!draggingMap) return;
+    draggingMap = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+  canvas.addEventListener("pointerup", stopMapDrag);
+  canvas.addEventListener("pointercancel", stopMapDrag);
+})();
 
 function centerOnNode(id) {
   const p = positions.get(id);
@@ -2347,7 +2931,7 @@ let isDragging = false;
 let dragStart = { x: 0, y: 0, tx: 0, ty: 0 };
 
 canvasPane.addEventListener("mousedown", (e) => {
-  if (e.button !== 0 || e.target.closest(".empty-overlay")) return;
+  if (e.button !== 0 || e.target.closest(".empty-overlay, .loading-overlay, .minimap")) return;
   isDragging = true;
   canvasPane.classList.add("dragging");
   dragStart = { x: e.clientX, y: e.clientY, tx: state.transform.x, ty: state.transform.y };
@@ -2382,7 +2966,7 @@ window.addEventListener("mouseup", () => {
   }
 
   canvasPane.addEventListener("touchstart", (e) => {
-    if (!NODES.length || e.target.closest(".empty-overlay, .canvas-hud, .cone-banner")) return;
+    if (!NODES.length || e.target.closest(".empty-overlay, .loading-overlay, .canvas-hud, .cone-banner, .minimap")) return;
     if (e.touches.length === 1) {
       const t = e.touches[0];
       mode = "pan";
@@ -2436,7 +3020,7 @@ window.addEventListener("mouseup", () => {
         };
         return;
       }
-      const newK = Math.min(2.4, Math.max(0.12, pinchStart.k * (dist / pinchStart.dist)));
+      const newK = Math.min(2.4, Math.max(getMinZoom(), pinchStart.k * (dist / pinchStart.dist)));
       const ratio = newK / pinchStart.k;
       state.transform.k = newK;
       state.transform.x = mid.x - (pinchStart.mx - pinchStart.tx) * ratio;
@@ -2464,7 +3048,7 @@ window.addEventListener("mouseup", () => {
 // On mobile, tapping empty canvas dismisses open controls drawer or collapses sheet to peek
 canvasPane.addEventListener("click", (e) => {
   if (!isMobileLayout() || Date.now() < suppressCanvasClickUntil) return;
-  if (e.target.closest(".node-g, .canvas-hud, .empty-overlay, .cone-banner")) return;
+  if (e.target.closest(".node-g, .canvas-hud, .empty-overlay, .loading-overlay, .cone-banner, .minimap")) return;
   if (topbarEl.classList.contains("controls-open")) {
     setMobileControlsOpen(false);
     return;
@@ -2481,7 +3065,7 @@ canvasPane.addEventListener("wheel", (e) => {
   const mx = e.clientX - rect.left;
   const my = e.clientY - rect.top;
   const factor = Math.exp(-e.deltaY * 0.0014);
-  const newK = Math.min(2.4, Math.max(0.15, state.transform.k * factor));
+  const newK = Math.min(2.4, Math.max(getMinZoom(), state.transform.k * factor));
   const ratio = newK / state.transform.k;
   state.transform.x = mx - (mx - state.transform.x) * ratio;
   state.transform.y = my - (my - state.transform.y) * ratio;
@@ -2495,7 +3079,7 @@ function zoomBy(factor) {
   const cx = rect.width / 2;
   const visH = isMobileLayout() ? Math.max(120, rect.height - getCoveredBottomHeight()) : rect.height;
   const cy = visH / 2;
-  const newK = Math.min(2.4, Math.max(isMobileLayout() ? 0.12 : 0.15, state.transform.k * factor));
+  const newK = Math.min(2.4, Math.max(getMinZoom(), state.transform.k * factor));
   const ratio = newK / state.transform.k;
   state.transform.x = cx - (cx - state.transform.x) * ratio;
   state.transform.y = cy - (cy - state.transform.y) * ratio;
@@ -2515,63 +3099,169 @@ function buildSectionChips() {
   allChip.dataset.sec = "";
   allChip.innerHTML = `All (${NODES.length})`;
   allChip.onclick = () => setSectionFilter(null);
+  allChip.ondblclick = () => fitView();
   bar.insertBefore(allChip, spacer);
 
   for (const sec of SECTIONS_LIST) {
-    const count = NODES.filter(n => n.section === sec.id).length;
+    const secIds = NODES.filter(n => n.section === sec.id).map(n => n.id);
     const chip = document.createElement("button");
     chip.className = "chip";
     chip.dataset.sec = sec.id;
+    chip.title = "Click to filter · Double-click to fit section";
     chip.style.setProperty("--chip-color", sec.color);
-    chip.innerHTML = `<span class="chip-dot"></span>${escapeHtml(sec.label)} (${count})`;
+    chip.innerHTML = `<span class="chip-dot"></span>${escapeHtml(sec.label)} (${secIds.length})`;
     chip.onclick = () => setSectionFilter(state.activeSection === sec.id ? null : sec.id);
+    chip.ondblclick = () => {
+      if (state.activeSection !== sec.id) setSectionFilter(sec.id, false);
+      fitNodes(secIds);
+    };
     bar.insertBefore(chip, spacer);
   }
 }
 
-function setSectionFilter(secKey) {
+function setSectionFilter(secKey, autoPan = true) {
   state.activeSection = secKey;
   document.querySelectorAll("#filterbar .chip").forEach(c => {
     const k = c.dataset.sec || null;
     c.classList.toggle("active", k === state.activeSection);
   });
   updateGraphVisuals();
+  if (autoPan && secKey) {
+    const secIds = NODES.filter(n => n.section === secKey).map(n => n.id);
+    if (secIds.length && !isAnyNodeInViewport(secIds)) fitNodes(secIds);
+  }
+}
+
+let topoFilteredIds = [];
+let topoRenderedCount = 0;
+let topoObserver = null;
+const TOPO_CHUNK_SIZE = 30;
+
+function renderNextTopoChunk() {
+  const body = document.getElementById("topo-list-body");
+  const oldSentinel = body.querySelector(".topo-load-more");
+  if (oldSentinel) {
+    if (topoObserver) topoObserver.unobserve(oldSentinel);
+    oldSentinel.remove();
+  }
+  if (topoRenderedCount >= topoFilteredIds.length) return;
+
+  const end = Math.min(topoFilteredIds.length, topoRenderedCount + TOPO_CHUNK_SIZE);
+  const frag = document.createDocumentFragment();
+  const wrapper = document.createElement("div");
+
+  for (let i = topoRenderedCount; i < end; i++) {
+    const { id, orderIdx } = topoFilteredIds[i];
+    const n = nodeMap.get(id);
+    const ks = getKindStyle(n.kind);
+    const sec = getSectionMeta(n.section);
+    const item = document.createElement("div");
+    item.className = `topo-item${id === state.selectedId ? " is-current" : ""}`;
+    item.dataset.jump = id;
+    item.innerHTML = `
+      <div class="topo-item-head">
+        <span style="font-size:11px;color:var(--ink-subtle);font-weight:700;min-width:24px">#${orderIdx + 1}</span>
+        <span class="ins-id">${escapeHtml(n.id)}</span>
+        <span class="badge" style="background:${ks.bg};color:${ks.fg}">${escapeHtml(ks.full)}</span>
+        <strong style="font-size:13px">${n.title}</strong>
+        <span class="badge" style="margin-left:auto;background:${sec.color}18;color:${sec.color}">${escapeHtml(sec.label)}</span>
+      </div>
+      <div class="topo-item-stmt markdown-body">${renderMarkdown(n.statement)}</div>
+    `;
+    wrapper.appendChild(item);
+  }
+
+  renderMathIn(wrapper);
+  bindNodeJumps(wrapper, () => {});
+  while (wrapper.firstChild) frag.appendChild(wrapper.firstChild);
+  body.appendChild(frag);
+  topoRenderedCount = end;
+
+  if (topoRenderedCount < topoFilteredIds.length) {
+    const moreBtn = document.createElement("button");
+    moreBtn.type = "button";
+    moreBtn.className = "btn topo-load-more";
+    moreBtn.textContent = `Load more (${topoFilteredIds.length - topoRenderedCount} remaining)`;
+    moreBtn.onclick = renderNextTopoChunk;
+    body.appendChild(moreBtn);
+    if (topoObserver) topoObserver.observe(moreBtn);
+  }
+}
+
+function refreshTopoList() {
+  const body = document.getElementById("topo-list-body");
+  const q = document.getElementById("topo-search").value.trim().toLowerCase();
+  const secVal = document.getElementById("topo-sec-filter").value;
+  const kindVal = document.getElementById("topo-kind-filter").value;
+
+  topoFilteredIds = [];
+  for (let i = 0; i < TOPO_ORDER.length; i++) {
+    const id = TOPO_ORDER[i];
+    const n = nodeMap.get(id);
+    if (secVal && n.section !== secVal) continue;
+    if (kindVal && n.kind !== kindVal) continue;
+    if (q && !(SEARCH_INDEX.get(id) || "").includes(q)) continue;
+    topoFilteredIds.push({ id, orderIdx: i });
+  }
+
+  const info = document.getElementById("topo-match-info");
+  info.textContent = topoFilteredIds.length === TOPO_ORDER.length
+    ? `${TOPO_ORDER.length} total`
+    : `${topoFilteredIds.length} of ${TOPO_ORDER.length}`;
+
+  if (topoObserver) topoObserver.disconnect();
+  body.innerHTML = "";
+  body.scrollTop = 0;
+  topoRenderedCount = 0;
+
+  if (topoFilteredIds.length === 0) {
+    body.innerHTML = `<div class="empty-note" style="padding:16px 4px">No matching statements.</div>`;
+    return;
+  }
+
+  topoObserver = new IntersectionObserver((entries) => {
+    if (entries.some(e => e.isIntersecting)) renderNextTopoChunk();
+  }, { root: body, rootMargin: "240px" });
+
+  renderNextTopoChunk();
 }
 
 function openTopoModal() {
   if (!NODES.length) return;
   const modal = document.getElementById("list-modal");
-  const body = document.getElementById("topo-list-body");
   document.getElementById("topo-count").textContent = TOPO_ORDER.length;
-  body.innerHTML = TOPO_ORDER.map((id, idx) => {
-    const n = nodeMap.get(id);
-    const ks = getKindStyle(n.kind);
-    const sec = getSectionMeta(n.section);
-    return `
-      <div class="topo-item" data-jump="${escapeHtml(id)}">
-        <div class="topo-item-head">
-          <span style="font-size:11px;color:var(--ink-subtle);font-weight:700;min-width:24px">#${idx + 1}</span>
-          <span class="ins-id">${escapeHtml(n.id)}</span>
-          <span class="badge" style="background:${ks.bg};color:${ks.fg}">${escapeHtml(ks.full)}</span>
-          <strong style="font-size:13px">${n.title}</strong>
-          <span class="badge" style="margin-left:auto;background:${sec.color}18;color:${sec.color}">${escapeHtml(sec.label)}</span>
-        </div>
-        <div class="topo-item-stmt markdown-body">${renderMarkdown(n.statement)}</div>
-      </div>
-    `;
-  }).join("");
-  bindNodeJumps(body, id => {
-    modal.classList.remove("open");
-    selectNode(id, true);
-  });
+
+  const secSel = document.getElementById("topo-sec-filter");
+  secSel.innerHTML = `<option value="">All sections</option>` + SECTIONS_LIST
+    .map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label)}</option>`)
+    .join("");
+  if (state.activeSection) secSel.value = state.activeSection;
+
+  const presentKinds = [...new Set(NODES.map(n => n.kind))];
+  const kindSel = document.getElementById("topo-kind-filter");
+  kindSel.innerHTML = `<option value="">All kinds</option>` + presentKinds
+    .map(k => `<option value="${escapeHtml(k)}">${escapeHtml(getKindStyle(k).full)}</option>`)
+    .join("");
+
+  document.getElementById("topo-search").value = state.searchQuery;
   modal.classList.add("open");
-  renderMathIn(body);
+  refreshTopoList();
 }
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
+}
+
+function setLoadingOverlay(visible, label = "Loading…") {
+  const overlay = document.getElementById("loading-overlay");
+  if (visible) document.getElementById("loading-text").textContent = label;
+  overlay.classList.toggle("visible", visible);
+}
+
+function nextPaint() {
+  return new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
 }
 
 let latestOpen = 0;
@@ -2583,15 +3273,26 @@ async function loadFileObject(file) {
   const request = ++latestOpen;
   const error = document.getElementById("file-error");
   error.hidden = true;
+  setLoadingOverlay(true, `Loading ${file.name}…`);
   try {
+    await nextPaint();
+    if (request !== latestOpen) return;
     const source = await file.text();
     await viewerReady;
     if (request !== latestOpen) return;
-    loadDatabase(JSON.parse(source), file.name);
+    const parsed = JSON.parse(source);
+    if (Array.isArray(parsed?.nodes) && parsed.nodes.length >= 40) {
+      setLoadingOverlay(true, `Rendering ${parsed.nodes.length} statements…`);
+      await nextPaint();
+      if (request !== latestOpen) return;
+    }
+    loadDatabase(parsed, file.name);
   } catch (err) {
     if (request !== latestOpen) return;
     error.textContent = `Could not open "${file.name}". ${err.message}`;
     error.hidden = false;
+  } finally {
+    if (request === latestOpen) setLoadingOverlay(false);
   }
 }
 
@@ -2603,6 +3304,7 @@ trCheckbox.addEventListener("change", () => {
   trToggle.classList.toggle("active", state.transitiveReduction);
   document.getElementById("mark-red-toggle").style.opacity = state.transitiveReduction ? "0.45" : "1";
   updateMobileControlsBadge();
+  updateStats();
   if (state.selectedId) renderInspector(state.selectedId);
   updateGraphVisuals();
 });
@@ -2616,13 +3318,22 @@ markRedCheckbox.addEventListener("change", () => {
   updateGraphVisuals();
 });
 
-document.getElementById("btn-orient").addEventListener("click", (e) => {
+document.getElementById("btn-orient").addEventListener("click", async (e) => {
   orientation = orientation === "TB" ? "LR" : "TB";
   e.target.textContent = orientation === "TB" ? "Layout: Top → Bottom" : "Layout: Left → Right";
   if (!NODES.length) return;
-  computeLayout();
-  buildGraphDOM();
-  fitView();
+  const showLoader = NODES.length >= 40;
+  if (showLoader) {
+    setLoadingOverlay(true, "Updating layout…");
+    await nextPaint();
+  }
+  try {
+    computeLayout();
+    buildGraphDOM();
+    fitView();
+  } finally {
+    if (showLoader) setLoadingOverlay(false);
+  }
 });
 
 function handleFitView() {
@@ -2654,10 +3365,30 @@ document.getElementById("modal-close").addEventListener("click", () => {
 document.getElementById("list-modal").addEventListener("click", (e) => {
   if (e.target.id === "list-modal") e.target.classList.remove("open");
 });
+document.getElementById("topo-list-body").addEventListener("click", (e) => {
+  if (e.target.closest("a, .topo-load-more")) return;
+  const target = e.target.closest("[data-jump]");
+  if (!target) return;
+  document.getElementById("list-modal").classList.remove("open");
+  selectNode(target.dataset.jump, true);
+});
+document.getElementById("topo-search").addEventListener("input", refreshTopoList);
+document.getElementById("topo-sec-filter").addEventListener("change", refreshTopoList);
+document.getElementById("topo-kind-filter").addEventListener("change", refreshTopoList);
+document.getElementById("cone-fit").addEventListener("click", () => {
+  const cone = getConeNodes();
+  if (cone && cone.size) {
+    if (isMobileLayout() && (sheetState === "full" || sheetState === "fullscreen")) setSheetState("peek");
+    fitNodes(cone);
+  }
+});
 document.getElementById("cone-clear").addEventListener("click", () => {
   state.coneMode = null;
   if (state.selectedId) renderInspector(state.selectedId);
   updateGraphVisuals();
+});
+document.getElementById("btn-minimap").addEventListener("click", () => {
+  setMinimapVisible(!minimapVisible);
 });
 
 const fileInput = document.getElementById("file-input");
@@ -2704,29 +3435,91 @@ const searchInput = document.getElementById("search-input");
 const searchClear = document.getElementById("search-clear");
 searchInput.addEventListener("input", () => {
   state.searchQuery = searchInput.value;
+  searchMatchIndex = -1;
   searchClear.classList.toggle("visible", state.searchQuery.length > 0);
   updateMobileControlsBadge();
   updateGraphVisuals();
 });
 searchInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && isMobileLayout()) {
-    searchInput.blur();
-    setMobileControlsOpen(false);
-    const q = state.searchQuery.trim().toLowerCase();
-    if (q) {
-      const firstMatch = NODES.find(n =>
-        `${n.id} ${n.title} ${n.statement} ${n.proof || ""}`.toLowerCase().includes(q)
-      );
-      if (firstMatch) selectNode(firstMatch.id, true);
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (isMobileLayout()) {
+      searchInput.blur();
+      setMobileControlsOpen(false);
+    }
+    jumpSearchMatch(e.shiftKey ? -1 : 1);
+  } else if (e.key === "Escape") {
+    if (state.searchQuery) {
+      searchClear.click();
+    } else {
+      searchInput.blur();
     }
   }
 });
+document.getElementById("search-prev").addEventListener("click", () => jumpSearchMatch(-1));
+document.getElementById("search-next").addEventListener("click", () => jumpSearchMatch(1));
 searchClear.addEventListener("click", () => {
   searchInput.value = "";
   state.searchQuery = "";
+  searchMatchIndex = -1;
   searchClear.classList.remove("visible");
   updateMobileControlsBadge();
   updateGraphVisuals();
+});
+
+// Keyboard shortcuts for navigating large DAGs
+window.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (isMobileLayout()) setMobileControlsOpen(true);
+    searchInput.focus();
+    searchInput.select();
+    return;
+  }
+  const tag = document.activeElement?.tagName;
+  const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  if (e.key === "Escape") {
+    const modal = document.getElementById("list-modal");
+    if (modal.classList.contains("open")) {
+      modal.classList.remove("open");
+    } else if (state.coneMode) {
+      state.coneMode = null;
+      if (state.selectedId) renderInspector(state.selectedId);
+      updateGraphVisuals();
+    } else if (state.searchQuery) {
+      searchClear.click();
+    } else if (state.activeSection) {
+      setSectionFilter(null);
+    }
+    return;
+  }
+  if (inField || e.metaKey || e.ctrlKey) return;
+  if (e.altKey && e.key === "ArrowLeft") {
+    e.preventDefault();
+    navigateHistory(-1);
+  } else if (e.altKey && e.key === "ArrowRight") {
+    e.preventDefault();
+    navigateHistory(1);
+  } else if (e.altKey) {
+    return;
+  } else if (e.key === "/") {
+    e.preventDefault();
+    if (isMobileLayout()) setMobileControlsOpen(true);
+    searchInput.focus();
+    searchInput.select();
+  } else if (e.key === "f" || e.key === "0") {
+    handleFitView();
+  } else if (e.key === "+" || e.key === "=") {
+    zoomBy(1.22);
+  } else if (e.key === "-") {
+    zoomBy(1 / 1.22);
+  } else if (e.key === "m") {
+    setMinimapVisible(!minimapVisible);
+  } else if (e.key === "[") {
+    navigateHistory(-1);
+  } else if (e.key === "]") {
+    navigateHistory(1);
+  }
 });
 
 // Mobile bottom sheet drag & toggle controls
@@ -2845,6 +3638,7 @@ searchClear.addEventListener("click", () => {
     if (persist) {
       try { localStorage.setItem(STORAGE_KEY, String(clamped)); } catch (_) {}
     }
+    scheduleMinimapRender();
   }
 
   function restoreDesktopWidth() {
