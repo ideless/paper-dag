@@ -49,7 +49,7 @@ Apply these splitting rules systematically:
 
 - See [schema.md](schema.md) for the exact JSON structure, field types, naming conventions, and KaTeX rules.
 - Use lowercase hyphenated IDs prefixed by kind, e.g. `def-*`, `ext-*`, `ax-*`, `lem-*`, `clm-*`, `prop-*`, `cor-*`, `thm-*`.
-- Write `statement` and `proof` as pure Markdown strings. Cite prerequisite nodes with backticks, e.g. `` `def-widget` ``, so the viewer can link to them. Every cited `node-id` must appear in `deps`.
+- Write `statement` and `proof` as pure Markdown strings. At the point of use, cite the prerequisite’s exact ID as a Markdown code span, e.g. `` `def-widget` ``, so the viewer can link to it. Every node ID cited in `statement` or `proof` must appear in `deps`, and every ID in `deps` must be cited in either field.
 - Ensure all backslashes in JSON strings are properly escaped (`\\frac`, `\\mathbb{F}`, `\\otimes`, etc.).
 
 ### Step 4: Write and Validate

@@ -81,13 +81,13 @@ Each entry may specify `{ "label": "Lem", "full": "Lemma", "bg": "#dbeafe", "fg"
 | `section`   | string         | yes      | Must match an `id` in `sections`.                                                                              |
 | `ref`       | string         | no       | Location in paper, e.g. `"Sec. 3, Lem. 3.2"`.                                                                  |
 | `title`     | string         | yes      | Concise title (ideally <= 60 chars); supports `$...$` KaTeX.                                                   |
-| `deps`      | string[]       | yes      | Direct prerequisite node IDs (`A` in `B.deps` iff edge `A -> B`).                                              |
+| `deps`      | string[]       | yes      | Direct prerequisite node IDs. This set must equal the node IDs cited across `statement` and `proof`.                                              |
 | `statement` | string         | yes      | Short statement (1–3 sentences) written in pure Markdown.                   |
 | `proof`     | string \| null | no       | Concise faithful proof written in pure Markdown. Omit or set `null` for definitions and external results.                               |
 
 ## Formatting & KaTeX Rules
 
 - **Delimiters**: Use `$...$` for inline math and `$$...$$` for display math.
-- Cite a prerequisite using its exact ID in a Markdown code span, e.g. `` `def-widget` ``. The viewer links the citation to that node. Include each cited ID in `deps`.
+- Cite a prerequisite using its exact ID in a Markdown code span, e.g. `` `def-widget` ``. Every ID in `deps` must be cited in the node’s `statement` or `proof`, and every node ID cited in either field must appear in `deps`.
 - **No custom LaTeX macros**: Expand paper-specific macros (e.g. write `\\mathbb{F}` instead of `\\F`, `\\operatorname{Tr}` instead of `\\Tr`, `\\mathbf{1}` instead of `\\bf1`).
 - **Valid JSON escaping**: Escape every LaTeX backslash as `\\` inside JSON strings.

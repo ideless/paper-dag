@@ -167,6 +167,7 @@ def validate(path: Path) -> int:
             in_adj[nid].append(dep)
             edges.append((dep, nid))
 
+        cited_nodes: set[str] = set()
         for field in ("statement", "proof"):
             source = node.get(field)
             if not isinstance(source, str):
@@ -176,8 +177,16 @@ def validate(path: Path) -> int:
             citations, issues = inspect_markdown(source)
             for issue in issues:
                 errors.append(f"Node '{nid}' ({field}): {issue}.")
-            for ref_id in sorted(citations.intersection(node_map) - seen_deps):
+            known_citations = citations.intersection(node_map)
+            cited_nodes.update(known_citations)
+            for ref_id in sorted(known_citations - seen_deps):
                 errors.append(f"Node '{nid}' ({field}) cites '{ref_id}', but '{ref_id}' is not in deps.")
+
+        for dep in sorted(seen_deps - cited_nodes):
+            errors.append(
+                f"Node '{nid}' lists '{dep}' in deps but never cites it in statement or proof. "
+                f"Cite `{dep}` where it is used, or remove the unused edge."
+            )
 
     # Kahn's topological sort (acyclicity check)
     indeg = {nid: len(in_adj[nid]) for nid in node_map}
